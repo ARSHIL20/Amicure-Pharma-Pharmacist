@@ -1,6 +1,10 @@
 # Amicure Pharma
 
-Hyperlocal pharmacy ordering, clinical verification, and delivery logistics platform for India.
+## About Amicure Pharma
+
+**Amicure Pharma** is a hyperlocal healthcare and pharmacy platform built for India. It connects patients, licensed local pharmacies, registered pharmacists, and delivery partners on a single unified system to make medicine ordering, prescription verification, and essential care fast, safe, and accessible.
+
+Designed with clinical safety and reliability at its core, Amicure Pharma enforces pharmacist-verified dispensing, drug-interaction checks, and role-isolated portals across web and mobile-first experiences.
 
 ---
 
