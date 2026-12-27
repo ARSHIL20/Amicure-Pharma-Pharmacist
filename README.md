@@ -1,15 +1,19 @@
 # Amicure Pharma
 
-Hyperlocal pharmacy ordering, healthcare companion, and emergency/community care platform for India.
+Hyperlocal pharmacy ordering, clinical verification, delivery logistics, and healthcare companion platform for India.
 
-## Overview
+---
 
-Amicure Pharma is a full-stack TypeScript monorepo supporting customer medicine ordering, pharmacist prescription verification, delivery partner logistics, and optional healthcare/emergency companion workflows:
+## Platform Websites & Portals
 
-- **Core Pharmacy (V1):** Hyperlocal medicine search, nearby pharmacy discovery, atomic inventory reservation, DDI safety checks, Razorpay/COD checkout, and 2-hour express or scheduled delivery slots.
-- **Portal Isolation & Rider Logistics (V2):** Host-isolated portal facades (`customer`, `pharmacist`, `rider`, `admin`), per-portal JWTs, idempotent mutations, Socket.IO real-time order updates, and a dedicated Rider PWA (`apps/rider`).
-- **Healthcare Companion (V3):** Prescription upload & OCR review queue, grounded medicine assistant, pharmacist chat, doctor video consultations, personal health timeline, ABHA linking, and Elderly Mode accessibility (`en`, `hi`, `bn`, `ta`, `te`).
-- **Emergency + Community (V4):** Pre-login/offline `112` Emergency SOS, revocable Emergency Passport, doctor home visits, home diagnostic lab bookings, non-tax medicine donations, insurance eligibility/claims, employer benefits, reviewed AYUSH catalog, and voice refill drafts (all external pilots default `OFF` behind feature flags).
+Amicure Pharma is built as a unified multi-portal ecosystem sharing a single design system (`docs/UI-UX-DESIGN-SPEC.md`), shared validation contracts (`@amicure/shared`), and host-isolated backend APIs:
+
+| Website / Portal | Workspace | Key Capabilities |
+| --- | --- | --- |
+| **Customer Website** | `client/` (`/`, `/sos`, `/care/*`) | Medicine search, nearby pharmacy availability, DDI safety checks, Rx upload, Razorpay/COD checkout, 2-hour express & scheduled delivery tracking, V3 Healthcare Companion (OCR, AI assistant, pharmacist chat, doctor video, health timeline, ABHA, Elderly Mode), and V4 Emergency + Community Care (`112` SOS, Emergency Passport, home visits, home labs, non-tax medicine donations, insurance/benefits, AYUSH, voice refill drafts). |
+| **Pharmacist Console** | `client/` (`/console/*`) | Registered pharmacist prescription review & approval queue, order acceptance/packing/dispatch workflow, and live pharmacy inventory management. |
+| **Admin Dashboard** | `client/` (`/admin/*`) | Pharmacy onboarding & verification, medicine catalog & CSV bulk import, platform-wide order monitoring, and append-only audit logs. |
+| **Delivery Partner Website (PWA)** | `apps/rider/` (`:5175`) | Dedicated mobile-first Rider PWA for delivery onboarding, shift availability, assigned orders, pickup/handover proof verification, earnings ledger, and V4 `LAB_COURIER` / `NGO_PICKUP` logistics tasks. |
 
 ---
 
@@ -17,31 +21,37 @@ Amicure Pharma is a full-stack TypeScript monorepo supporting customer medicine 
 
 ```mermaid
 flowchart LR
-  subgraph Clients
-    C["Customer Web App (client/)"]
-    R["Rider PWA (apps/rider/)"]
+  subgraph Websites["Portal Websites"]
+    C["Customer Website (client/)"]
+    PH["Pharmacist Console (client/ /console)"]
+    AD["Admin Dashboard (client/ /admin)"]
+    R["Delivery Partner PWA (apps/rider/)"]
   end
 
   subgraph Shared["Shared Contracts (shared/)"]
-    S["Zod Schemas, DTOs & Feature Flags"]
+    S["Zod Schemas, DTOs, Error Envelope & Feature Flags"]
   end
 
   subgraph Server["Modular Monolith API (server/)"]
-    P["Host Portal Context & Auth"]
-    V1["/api/v1 (Core Pharmacy)"]
-    V2["/api/v2 (Portal Facades + V4)"]
-    V3["/api/v3 (Healthcare Companion)"]
+    P["Host Portal Context & Per-Portal Auth"]
+    V1["/api/v1 — Core Pharmacy & Auth"]
+    V2["/api/v2 — Customer, Rider & V4 Facades"]
+    V3["/api/v3 — Healthcare Companion"]
   end
 
   subgraph Data["Data & Providers"]
     M[("MongoDB")]
     RD[("Redis")]
-    ST["S3 / MinIO Private Storage"]
+    ST["Private Object Storage"]
   end
 
   C --> P
+  PH --> P
+  AD --> P
   R --> P
   C -.-> S
+  PH -.-> S
+  AD -.-> S
   R -.-> S
   P --> V1
   P --> V2
@@ -54,6 +64,13 @@ flowchart LR
   V1 --> ST
   V3 --> ST
 ```
+
+### Architecture Highlights
+
+- **Host-Based Portal Isolation:** A single Express backend (`server/`) resolves `req.portal` from the `Host` header (`PORTAL_HOST_MAP` in production) and enforces strict role and portal boundaries per route prefix.
+- **Atomic Inventory & Concurrency Safety:** Conditional stock reservation (`onHandQty >= reservedQty`), idempotency keys (`Idempotency-Key`), and optimistic concurrency (`expectedRevision` returning `409`) prevent overselling, duplicate dispatches, and double bookings.
+- **Feature-Flagged Rollouts:** External V3/V4 integrations default to `OFF` (`false`). Local deterministic simulations are strictly gated to non-production environments.
+- **Privacy & Accessibility:** Sensitive records (prescriptions, Emergency Passports, lab reports) are never cached in `localStorage`, `sessionStorage`, or Service Worker caches. All portals follow WCAG 2.0/2.1 AA contrast, Light/Dark themes, and Elderly Mode scaling.
 
 ---
 
@@ -72,11 +89,11 @@ flowchart LR
 ```text
 ├── apps/
 │   └── rider/          # Delivery Partner PWA (Vite + React)
-├── client/             # Customer, Pharmacist Console & Admin Web App (Vite + React)
+├── client/             # Customer Website, Pharmacist Console & Admin Dashboard
 ├── server/             # Express modular monolith (/api/v1, /api/v2, /api/v3)
 ├── shared/             # Shared Zod contracts, DTOs, errors, and feature flags
 ├── scripts/            # Dev memory-Mongo runner, seeders, brand check & Playwright E2E
-└── docs/               # Design spec, phase reports, V4 handover & progress tracking
+└── docs/               # UI/UX design spec, phase reports, V4 handover & progress tracking
 ```
 
 ---
@@ -85,36 +102,33 @@ flowchart LR
 
 - **Node.js** >= 20.0.0
 - **npm** >= 9.0.0
-- **Git**
-- **Docker & Docker Compose** (optional for local MongoDB/Redis/MinIO; an in-memory MongoDB runner is included for zero-setup local dev)
+- **Docker & Docker Compose** (optional for local MongoDB/Redis/MinIO; an in-memory MongoDB runner is included for local development)
 
 ---
 
-## Quick Start
+## Local Setup & Running
 
-1. **Clone and install dependencies**
+1. **Install dependencies**
    ```bash
-   git clone https://github.com/Avinash3132/Amicure-pharma.git
-   cd Amicure-pharma
    npm install
    ```
 
 2. **Configure environment variables**
-   ```bash
-   cp .env.example .env
-   ```
-   Fill in your local development values in `.env`. Never commit `.env` or real credentials.
+   Copy `.env.example` to `.env` and fill in your local development values. Never commit `.env` or real credentials.
 
-3. **Run locally (zero-Docker option using in-memory MongoDB)**
+3. **Start locally with in-memory MongoDB (no Docker required)**
    ```bash
-   # Terminal 1: Start API (add V4_ENABLE_ALL_SIMULATIONS=true to preview V4 pilots)
+   # Terminal 1: Start API (set V4_ENABLE_ALL_SIMULATIONS=true to preview V4 pilots)
    npx tsx scripts/dev-memory-mongo.ts
 
-   # Terminal 2: Start Customer Vite frontend (http://localhost:5173)
+   # Terminal 2: Start Customer / Console / Admin frontend (http://localhost:5173)
    npm run dev:client
+
+   # Terminal 3 (optional): Start Delivery Partner PWA (http://localhost:5175)
+   npm --prefix apps/rider run dev
    ```
 
-4. **Run with Docker Compose**
+4. **Start with Docker Compose**
    ```bash
    docker-compose up -d
    npm run dev
