@@ -108,3 +108,7 @@ export const AuditEntitySchema = z.enum(["order", "prescription", "payment", "ph
 // ─── V2 contracts ────────────────────────────────────────────────────────────
 
 export * from "./v2";
+
+// ─── V3 contracts (development adapter layer pending Admin V3 integration) ────
+
+export * from "./v3";

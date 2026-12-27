@@ -14,6 +14,11 @@ interface ActiveDelivery {
   deliveryId: string;
   orderId: string;
   state: string;
+  readinessState: "PREPARING" | "READY_FOR_PICKUP" | "ON_HOLD" | "DELAYED" | "CANCELLED";
+  readinessRevision: number;
+  packageCount: number;
+  handlingInstructions: string | null;
+  holdReasonCategory: string | null;
   version: number;
   dropZone: string;
   dropInstructions: string | null;
@@ -151,12 +156,34 @@ export const DeliveriesPage: React.FC = () => {
       ) : (
         <div className="space-y-4">
           <div className="card p-5 space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span className="font-mono text-xs text-muted-foreground">
-                Order #{delivery.orderId.slice(0, 10)}
+                Order #{delivery.orderId.slice(0, 10)} · {delivery.packageCount} pkg
               </span>
-              <span className="badge-info">{delivery.state.replace(/_/g, " ")}</span>
+              <span
+                className={
+                  delivery.readinessState === "READY_FOR_PICKUP"
+                    ? "badge-success"
+                    : delivery.readinessState === "ON_HOLD" || delivery.readinessState === "CANCELLED"
+                      ? "badge-danger"
+                      : "badge-rx"
+                }
+              >
+                {delivery.readinessState.replace(/_/g, " ")}
+              </span>
             </div>
+            {delivery.handlingInstructions && (
+              <div className="text-xs text-muted-foreground">
+                Handling: {delivery.handlingInstructions}
+              </div>
+            )}
+            {(delivery.readinessState === "PREPARING" || delivery.readinessState === "ON_HOLD") && (
+              <div role="alert" className="rounded-button bg-warning/15 border border-warning/30 px-3 py-2 text-xs text-warning font-medium">
+                {delivery.state === "PICKED_UP" || delivery.state === "OUT_FOR_DELIVERY" || delivery.state === "AT_CUSTOMER"
+                  ? "Delivery is on hold. Contact dispatch support or return package to pharmacy."
+                  : "Pharmacy preparation is pending; contact dispatch."}
+              </div>
+            )}
             <div className="text-sm font-mono tabular-nums">
               {delivery.codAmountPaise > 0
                 ? `COD Due: ₹${(delivery.codAmountPaise / 100).toFixed(2)}`

@@ -15,6 +15,13 @@ export type DeliveryState =
   | "AT_CUSTOMER"
   | "DELIVERED";
 
+export type OperationalReadiness =
+  | "PREPARING"
+  | "READY_FOR_PICKUP"
+  | "ON_HOLD"
+  | "DELAYED"
+  | "CANCELLED";
+
 export interface IDeliveryStop {
   stopIndex: number;
   pharmacyId: string;
@@ -29,6 +36,11 @@ export interface IV2Delivery extends Document {
   orderId: mongoose.Types.ObjectId;
   riderId: mongoose.Types.ObjectId;
   state: DeliveryState;
+  readinessState: OperationalReadiness;
+  readinessRevision: number;
+  packageCount: number;
+  handlingInstructions?: string;
+  holdReasonCategory?: string;
   version: number;
   stops: IDeliveryStop[];
   dropZone: string;
@@ -74,6 +86,16 @@ const V2DeliverySchema = new Schema<IV2Delivery>(
       default: "ASSIGNED",
       required: true,
     },
+    readinessState: {
+      type: String,
+      enum: ["PREPARING", "READY_FOR_PICKUP", "ON_HOLD", "DELAYED", "CANCELLED"],
+      default: "READY_FOR_PICKUP",
+      required: true,
+    },
+    readinessRevision: { type: Number, default: 1, required: true },
+    packageCount: { type: Number, default: 1, required: true },
+    handlingInstructions: { type: String },
+    holdReasonCategory: { type: String },
     version: { type: Number, default: 1, required: true },
     stops: { type: [DeliveryStopSchema], required: true },
     dropZone: { type: String, required: true },
@@ -117,6 +139,11 @@ export function toRiderDeliveryDto(d: IV2Delivery) {
     deliveryId: d._id.toString(),
     orderId: d.orderId.toString(),
     state: d.state,
+    readinessState: d.readinessState,
+    readinessRevision: d.readinessRevision,
+    packageCount: d.packageCount,
+    handlingInstructions: d.handlingInstructions ?? null,
+    holdReasonCategory: d.holdReasonCategory ?? null,
     version: d.version,
     dropZone: d.dropZone,
     dropInstructions: d.dropInstructions ?? null,
@@ -194,6 +221,9 @@ export async function verifyPickupCode(
   if (delivery.state !== "AT_PHARMACY") {
     throw new PortalError("CONFLICT", "Rider must be at the pharmacy to verify pickup.");
   }
+  if (delivery.readinessState !== "READY_FOR_PICKUP") {
+    throw new PortalError("CONFLICT", "Pharmacy preparation is pending; contact dispatch.");
+  }
 
   if (delivery.stops.length > 3) {
     throw new PortalError("VALIDATION_ERROR", "Emergency multi-stop delivery cannot exceed 3 stores.");
@@ -243,6 +273,12 @@ export async function completeDeliveryWithOtp(
   if (delivery.state !== "AT_CUSTOMER") {
     throw new PortalError("CONFLICT", "Delivery must be at customer location.");
   }
+  if (delivery.readinessState === "ON_HOLD" || delivery.readinessState === "CANCELLED") {
+    throw new PortalError(
+      "CONFLICT",
+      "Delivery is on hold. Contact dispatch support or return package to pharmacy."
+    );
+  }
   if (delivery.stops.some((s) => !s.pickupVerifiedAt)) {
     throw new PortalError("FORBIDDEN", "Cannot complete delivery with unverified pickups.");
   }
@@ -283,4 +319,50 @@ export async function completeDeliveryWithOtp(
   });
 
   return toRiderDeliveryDto(delivery);
+}
+
+export async function applyReadinessUpdate(
+  deliveryId: string,
+  input: {
+    readinessState: OperationalReadiness;
+    readinessRevision: number;
+    holdReasonCategory?: string;
+  }
+) {
+  const delivery = await V2Delivery.findById(deliveryId);
+  if (!delivery) {
+    throw new PortalError("NOT_FOUND", "Delivery assignment not found.");
+  }
+
+  // Reconcile revisions: an older READY event cannot overwrite a newer ON_HOLD/CANCELLED state.
+  if (input.readinessRevision <= delivery.readinessRevision) {
+    return { applied: false, delivery: toRiderDeliveryDto(delivery) };
+  }
+
+  delivery.readinessState = input.readinessState;
+  delivery.readinessRevision = input.readinessRevision;
+  if (input.holdReasonCategory) {
+    delivery.holdReasonCategory = input.holdReasonCategory;
+  }
+  delivery.version += 1;
+  await delivery.save();
+
+  const isPostPickup =
+    delivery.state === "PICKED_UP" ||
+    delivery.state === "OUT_FOR_DELIVERY" ||
+    delivery.state === "AT_CUSTOMER";
+
+  if (input.readinessState === "ON_HOLD" && isPostPickup) {
+    await recordAudit({
+      actorId: "system",
+      actorRole: "system",
+      portal: RIDER_PORTAL,
+      correlationId: new mongoose.Types.ObjectId().toString(),
+      action: "rider.delivery.clinical_hold_after_pickup",
+      resource: "V2Delivery",
+      resourceId: delivery._id.toString(),
+    });
+  }
+
+  return { applied: true, delivery: toRiderDeliveryDto(delivery) };
 }

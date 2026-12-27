@@ -505,3 +505,24 @@ collections, not in `users`). See `docs/PHASE-REPORTS/v2-consumer-phase-03.md` �
 B1 (Guide/Build Plan thresholds and reason lists), B3 (provider credentials), B4 (least-privilege
 decision for `pharmacyScope='all'`), B5 (admin bootstrap), B6 (zone identity), B8 (reminder
 consent text) — see `docs/v2/DEPENDENCIES.md` §6 for the consequence of each.
+
+---
+
+## V3 Track: Consumer Healthcare Companion — PARTIAL / DEV ADAPTER COMPLETE ✅ (2026-12-26)
+
+**Branch:** `feature/v3-consumer-healthcare-companion` (baseline `ce28ad8`)  
+**Shared V3 Contract:** `v3-dev-adapter-0.1` (additive development contracts pending Admin V3 integration)  
+**Detailed Report:** [docs/PHASE-REPORTS/v3-consumer-healthcare-companion.md](./PHASE-REPORTS/v3-consumer-healthcare-companion.md)
+
+| Scope | Status | Verification Summary |
+| --- | --- | --- |
+| Shared V3 contracts (`shared/src/v3/*`) & feature flag guards | ✅ `implemented-and-tested` | `npm run test:shared` (7 files, 62 tests passed) |
+| Prescription upload/revisions, OCR job queue, clarification, approval invalidation & cart gate | ✅ `implemented-and-tested` *(external OCR / S3 `mocked-for-development`)* | `server/src/modules/v3/customer/routes.test.ts` (4/4 integration suites passed against `MongoMemoryServer`) |
+| Grounded medicine assistant, urgent `112` interrupt, injection block & consent handoff | ✅ `implemented-and-tested` *(external RAG `mocked-for-development`)* | Covered in `routes.test.ts` + starter reviewed `V3KnowledgeDocument` corpus |
+| Push-to-talk voice search, disambiguation, TTS fallback & Elderly Mode UI preferences | ✅ `implemented-and-tested` *(Whisper / Indic TTS `mocked-for-development`)* | `client/src/api/v3.test.ts` (`jsdom`) + `V3AssistantPage` / `V3AccessibilitySettingsPage` |
+| Verified pharmacist 1-to-1 chat & clinical data isolation | ✅ `implemented-and-tested` *(Pharmacist V3 desk `blocked`)* | Cross-patient IDOR & honest `UNAVAILABLE` verified |
+| Doctor video consultations, idempotent booking & e-prescription pharmacist gate | ✅ `implemented-and-tested` *(Agora RTC `mocked-for-development`)* | Replay idempotency, `recordingEnabled: false`, & `PENDING_REVIEW` gate verified |
+| Personal health timeline, revocable scoped consents, optional ABHA & funnel telemetry | ✅ `implemented-and-tested` *(ABDM gateway `sandbox-only` / `mocked-for-development`)* | Provenance labels, consent revocation & OTP-free ABHA verified |
+| Consumer UI (`/prescriptions`, `/assistant`, `/pharmacist-chat`, `/consultations`, `/health-records`, `/settings/accessibility`) | ✅ `implemented-and-tested` | `npm run lint`, `npm run typecheck`, `npm run build` (1,933 modules), `npm run test` (61 files, 486 tests), `npm run test:browser` passed |
+
+> Also see [docs/PHASE-REPORTS/v3-rider-handover.md](./PHASE-REPORTS/v3-rider-handover.md) for the Rider V3 verified-fulfilment handover on `feature/v3-delivery-verified-fulfilment`.

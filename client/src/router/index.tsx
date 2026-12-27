@@ -52,6 +52,26 @@ const CustomerLayout = lazy(() =>
 const ConsoleLayout = lazy(() =>
   import("@/layouts/ConsoleLayout").then((m) => ({ default: m.ConsoleLayout }))
 );
+const V3PrescriptionsPage = lazy(() =>
+  import("@/pages/v3/V3PrescriptionsPage").then((m) => ({ default: m.V3PrescriptionsPage }))
+);
+const V3AssistantPage = lazy(() =>
+  import("@/pages/v3/V3AssistantPage").then((m) => ({ default: m.V3AssistantPage }))
+);
+const V3PharmacistChatPage = lazy(() =>
+  import("@/pages/v3/V3PharmacistChatPage").then((m) => ({ default: m.V3PharmacistChatPage }))
+);
+const V3ConsultationsPage = lazy(() =>
+  import("@/pages/v3/V3ConsultationsPage").then((m) => ({ default: m.V3ConsultationsPage }))
+);
+const V3HealthRecordsPage = lazy(() =>
+  import("@/pages/v3/V3HealthRecordsPage").then((m) => ({ default: m.V3HealthRecordsPage }))
+);
+const V3AccessibilitySettingsPage = lazy(() =>
+  import("@/pages/v3/V3AccessibilitySettingsPage").then((m) => ({
+    default: m.V3AccessibilitySettingsPage,
+  }))
+);
 
 function PageLoader() {
   return (
@@ -100,6 +120,12 @@ const router = createBrowserRouter([
       { path: "cart", element: <CartPage /> },
       { path: "checkout", element: <CheckoutPage /> },
       { path: "payment/confirm/:orderId", element: <PaymentConfirmPage /> },
+      { path: "prescriptions", element: <V3PrescriptionsPage /> },
+      { path: "assistant", element: <V3AssistantPage /> },
+      { path: "pharmacist-chat", element: <V3PharmacistChatPage /> },
+      { path: "consultations", element: <V3ConsultationsPage /> },
+      { path: "health-records", element: <V3HealthRecordsPage /> },
+      { path: "settings/accessibility", element: <V3AccessibilitySettingsPage /> },
     ],
   },
 

@@ -7,7 +7,7 @@
 
 import { useState, type UIEvent } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
-import { MapPin, Moon, Sun } from "lucide-react";
+import { HeartPulse, MapPin, Moon, Sun, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCartStore } from "@/store/cart.store";
 import { useThemeStore } from "@/store/theme.store";
@@ -110,6 +110,7 @@ export function CustomerLayout() {
   const totalItems = useCartStore((s) => s.totalItems());
   const { theme, setTheme } = useThemeStore();
   const [isBottomNavVisible, setIsBottomNavVisible] = useState(false);
+  const [careMenuOpen, setCareMenuOpen] = useState(false);
 
   const handleContentScroll = (event: UIEvent<HTMLElement>) => {
     const content = event.currentTarget;
@@ -132,6 +133,21 @@ export function CustomerLayout() {
             </div>
             <button
               type="button"
+              id="nav-v3-companion"
+              onClick={() => setCareMenuOpen((open) => !open)}
+              aria-expanded={careMenuOpen}
+              aria-label="Open V3 Healthcare Companion menu"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-border bg-surface px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
+            >
+              {careMenuOpen ? (
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <HeartPulse className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+              )}
+              <span>Care Hub</span>
+            </button>
+            <button
+              type="button"
               onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
               aria-label={
                 theme === "dark"
@@ -149,6 +165,39 @@ export function CustomerLayout() {
             </button>
           </div>
         </div>
+        {careMenuOpen && (
+          <nav
+            aria-label="Healthcare Companion navigation"
+            className="border-t border-border/70 bg-surface/95 px-4 py-3 backdrop-blur-xl sm:px-6 lg:px-8"
+          >
+            <div className="mx-auto flex max-w-7xl flex-wrap gap-2">
+              {[
+                { to: "/prescriptions", label: "Prescriptions & OCR" },
+                { to: "/assistant", label: "AI Assistant & Voice" },
+                { to: "/pharmacist-chat", label: "Pharmacist Chat" },
+                { to: "/consultations", label: "Doctor Video" },
+                { to: "/health-records", label: "Health Records & ABHA" },
+                { to: "/settings/accessibility", label: "Elderly Mode" },
+              ].map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setCareMenuOpen(false)}
+                  className={({ isActive }) =>
+                    cn(
+                      "rounded-button border px-3 py-2 text-xs font-medium transition-colors",
+                      isActive
+                        ? "border-primary bg-primary/10 text-primary"
+                        : "border-border bg-background text-foreground hover:bg-muted",
+                    )
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+            </div>
+          </nav>
+        )}
       </header>
 
       {/* Main content */}

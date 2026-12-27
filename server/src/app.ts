@@ -19,6 +19,7 @@ import adminRouter from "./modules/admin/routes";
 import auditRouter from "./modules/audit/routes";
 import notificationRouter from "./modules/notifications/routes";
 import { createV2Router } from "./modules/v2/routes";
+import { createV3CustomerRoutes } from "./modules/v3/customer/routes";
 
 /**
  * Express application factory.
@@ -58,6 +59,7 @@ export function createApp(): Express {
 
   app.use(
     express.json({
+      limit: "12mb",
       verify: (req: any, _res, buf) => {
         req.rawBody = buf; // Preserve raw body for Razorpay webhook signature verification
       },
@@ -104,6 +106,9 @@ export function createApp(): Express {
   // `/api/v1` above stays byte-compatible; V2 authorization is never bypassed by it.
 
   app.use("/api/v2", createV2Router());
+
+  // ─── API v3 Consumer Companion (additive development contracts & adapters) ───
+  app.use("/api/v3/customer", createV3CustomerRoutes());
 
   // ─── Error Handling ────────────────────────────────────────────────────────
 

@@ -174,6 +174,50 @@ export function ProfilePage(): ReactElement {
       {/* 4. App Preferences: Theme Toggle */}
       <section className="space-y-2.5 mb-6">
         <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground px-1">
+          Healthcare Companion (V3)
+        </h2>
+        <div className="grid grid-cols-2 gap-2">
+          <Link
+            to="/prescriptions"
+            className="rounded-xl bg-card border border-border p-3 text-xs font-semibold text-foreground hover:border-primary/40"
+          >
+            Prescriptions & OCR
+          </Link>
+          <Link
+            to="/assistant"
+            className="rounded-xl bg-card border border-border p-3 text-xs font-semibold text-foreground hover:border-primary/40"
+          >
+            Assistant & Voice
+          </Link>
+          <Link
+            to="/pharmacist-chat"
+            className="rounded-xl bg-card border border-border p-3 text-xs font-semibold text-foreground hover:border-primary/40"
+          >
+            Pharmacist Chat
+          </Link>
+          <Link
+            to="/consultations"
+            className="rounded-xl bg-card border border-border p-3 text-xs font-semibold text-foreground hover:border-primary/40"
+          >
+            Doctor Consultations
+          </Link>
+          <Link
+            to="/health-records"
+            className="rounded-xl bg-card border border-border p-3 text-xs font-semibold text-foreground hover:border-primary/40"
+          >
+            Health Timeline & ABHA
+          </Link>
+          <Link
+            to="/settings/accessibility"
+            className="rounded-xl bg-card border border-border p-3 text-xs font-semibold text-foreground hover:border-primary/40"
+          >
+            Elderly Mode Settings
+          </Link>
+        </div>
+      </section>
+
+      <section className="space-y-2.5 mb-6">
+        <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground px-1">
           Preferences
         </h2>
 
