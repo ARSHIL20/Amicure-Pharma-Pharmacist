@@ -206,7 +206,7 @@ export async function liveSession(id: string, sid: string) {
       "UNAUTHENTICATED",
       "Session ended or access is suspended.",
     );
-  if (account.role === "pharmacist" && !account.clinicalApproved)
+  if (account.role === "pharmacist" && (!account.clinicalApproved || (account.credentialValidUntil && account.credentialValidUntil <= new Date())))
     throw new PortalError("FORBIDDEN", "Clinical credentials need approval.");
   return { account, store };
 }

@@ -5,6 +5,7 @@ const account = new Schema(
   {
     portal: { type: String, enum: ["admin"], default: "admin", required: true },
     email: { type: String, required: true },
+    healthCapabilities: {type:[String],default:undefined},
     name: { type: String, required: true },
     role: { type: String, enum: ["admin", "super_admin"], required: true },
     status: {

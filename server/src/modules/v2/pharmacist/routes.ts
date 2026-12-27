@@ -1,3 +1,4 @@
+import {careRoutes} from "../../v3/foundation/care-routes";
 import { createClinicalRoutes } from "../../v3/pharmacist/routes";
 import { Router, type RequestHandler } from "express";
 import { z } from "zod";
@@ -217,6 +218,7 @@ export function createPharmacistRoutes() {
     next();
   });
   r.use("/clinical/v3", createClinicalRoutes());
+  r.use("/healthcare/v3",careRoutes("pharmacist"));
   r.get(
     "/overview",
     run(async (_req, res) =>

@@ -1,3 +1,4 @@
+import { SignedReview } from "../../v3/foundation/models";
 /** Store-scoped commands extend the shared order core. No alternate inventory/payment engine. */
 import type { ClientSession } from "mongoose";
 import {
@@ -101,7 +102,7 @@ async function emit(id: string) {
     emitOrderUpdated(row);
   }
 }
-async function rxGate(order: IV2Order, s: ClientSession) {
+export async function rxGate(order: IV2Order, s: ClientSession) {
   if (!order.requiresPrescription && !order.items.some((x) => x.rxRequired))
     return;
   const rx = await V2Prescription.findOne({
@@ -121,7 +122,35 @@ async function rxGate(order: IV2Order, s: ClientSession) {
       role: "pharmacist",
       status: "active",
       clinicalApproved: true,
+      ...(rx?.clinicalRevisionId
+        ? {
+            credentialGoverned: true,
+            credentialValidUntil: { $gt: new Date() },
+          }
+        : {
+            $or: [
+              { credentialValidUntil: null },
+              { credentialValidUntil: { $gt: new Date() } },
+            ],
+          }),
     }).session(s));
+  if (
+    rx?.clinicalRevisionId &&
+    (!rx.clinicalRevisionId.equals(rx.reviewedRevisionId!) ||
+      !(await SignedReview.exists({
+        rxRevision: rx.clinicalRevisionId,
+        order: order._id,
+        store: order.storeId,
+        patient: order.customerId,
+        basketHash: basketHash(order.items),
+        pharmacist: rx.reviewedBy,
+        decision: "APPROVED",
+      }).session(s)))
+  )
+    throw new PortalError(
+      "RX_NOT_APPROVED",
+      "Current revision needs a matching signed review.",
+    );
   if (!qualified)
     throw new PortalError(
       "RX_NOT_APPROVED",
@@ -236,6 +265,38 @@ export async function decidePrescription(
       rx.severeAcknowledged = input.severeAcknowledged;
       rx.rejectionReason = input.decision === "reject" ? input.reason! : null;
       rx.rejectionNote = input.note || null;
+      if (rx.clinicalRevisionId) {
+        const qualified = await PharmacyAccount.exists({
+          _id: actor.id,
+          storeId: actor.storeId,
+          status: "active",
+          role: "pharmacist",
+          credentialGoverned: true,
+          clinicalApproved: true,
+          credentialValidUntil: { $gt: new Date() },
+        }).session(s);
+        if (!qualified)
+          throw new PortalError(
+            "FORBIDDEN",
+            "Current pharmacist credential required.",
+          );
+        await SignedReview.create(
+          [
+            {
+              rxRevision: rx.clinicalRevisionId,
+              pharmacist: actor.id,
+              store: order.storeId,
+              patient: order.customerId,
+              order: order._id,
+              basketHash: rx.reviewedBasketHash,
+              decision: rx.status,
+              at: reviewedAt,
+            },
+          ],
+          { session: s },
+        );
+        rx.reviewedRevisionId = rx.clinicalRevisionId;
+      }
       await rx.save({ session: s });
       order.state = next;
       order.holdExpiresAt =

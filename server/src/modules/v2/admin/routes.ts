@@ -1,3 +1,4 @@
+import {healthAdminRoutes} from "../../v3/foundation/admin-routes";
 import { pharmacyAdminHandoff } from "../pharmacist/admin-handoff";
 import { Router, type Request, type RequestHandler } from "express";
 import { z } from "zod";
@@ -185,6 +186,7 @@ export function createAdminRoutes(): Router {
       .catch(next);
   });
   router.use(pharmacyAdminHandoff());
+  router.use("/healthcare/v3",healthAdminRoutes());
   router.get(
     "/me",
     run(async (_req, res) => res.json(res.locals.admin)),

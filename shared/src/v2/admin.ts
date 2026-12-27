@@ -40,6 +40,7 @@ export const AdminMedicineSchema = z
   .strict();
 export type AdminMedicineInput = z.infer<typeof AdminMedicineSchema>;
 export interface AdminIdentity {
+  healthCapabilities?: import("../healthcare-v3").HealthCapability[];
   id: string;
   email: string;
   name: string;

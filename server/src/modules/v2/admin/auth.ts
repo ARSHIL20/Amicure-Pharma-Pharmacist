@@ -51,6 +51,7 @@ export async function audit(
 export function accountDto(account: any) {
   return {
     id: String(account._id),
+    healthCapabilities: account.healthCapabilities ?? [],
     name: account.name,
     email: account.email,
     role: account.role,

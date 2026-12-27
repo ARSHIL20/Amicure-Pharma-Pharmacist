@@ -1,3 +1,4 @@
+import { operatingMode } from "../../v3/foundation/policy";
 import { Router } from "express";
 import { z } from "zod";
 import { PortalError, maskPhone } from "@amicure/shared";
@@ -12,6 +13,11 @@ export function pharmacyAdminHandoff() {
   const r = Router();
   r.get("/pharmacist-accounts", async (_req, res, next) => {
     try {
+      if (
+        operatingMode() !== "disabled" &&
+        !res.locals.admin?.healthCapabilities?.includes("verify")
+      )
+        throw new PortalError("FORBIDDEN", "Verification capability required.");
       const rows = await PharmacyAccount.find()
         .sort({ _id: -1 })
         .limit(100)
@@ -37,6 +43,11 @@ export function pharmacyAdminHandoff() {
   });
   r.patch("/pharmacist-accounts/:id/credentials", async (req, res, next) => {
     try {
+      if (operatingMode() !== "disabled")
+        throw new PortalError(
+          "FORBIDDEN",
+          "Use the independent V3 verification workflow.",
+        );
       if (req.portalIdentity?.role !== "super_admin")
         throw new PortalError(
           "FORBIDDEN",
@@ -89,6 +100,11 @@ export function pharmacyAdminHandoff() {
                 "VALIDATION_ERROR",
                 "Registration details have not been submitted.",
               );
+            if (row.credentialGoverned)
+              throw new PortalError(
+                "FORBIDDEN",
+                "Use the credential verification workflow for this account.",
+              );
             row.clinicalApproved = input.clinicalApproved;
             row.role = input.clinicalApproved ? "pharmacist" : "store_staff";
             row.version++;
@@ -119,6 +135,11 @@ export function pharmacyAdminHandoff() {
   });
   r.post("/partner-applications/:storeId/evidence", async (req, res, next) => {
     try {
+      if (
+        operatingMode() !== "disabled" &&
+        !res.locals.admin?.healthCapabilities?.includes("verify")
+      )
+        throw new PortalError("FORBIDDEN", "Verification capability required.");
       const app = await PartnerApplication.findOne({
         storeId: objectId(req.params.storeId),
       }).select("+documentKey");
