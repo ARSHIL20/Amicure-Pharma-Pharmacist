@@ -2,6 +2,8 @@
 
 This is a separate React/Vite pharmacy website in `apps/pharmacist`, using the **same Express source, MongoDB database, inventory, orders, payments, catalog and delivery slots** as the consumer and private-admin portals. It is not a separate commerce database. Built from `02_Pharmacist_Prompt.pdf` against the existing V2 consumer contract and local private-admin implementation.
 
+For the V3 pharmacist development build, local demo and validation results, see [V3 handover](V3.md).
+
 ## Implemented
 
 - Mobile OTP login through the shared notification-provider interface; rotating secure refresh sessions, live account/store checks, host/origin/audience isolation and rate limiting.

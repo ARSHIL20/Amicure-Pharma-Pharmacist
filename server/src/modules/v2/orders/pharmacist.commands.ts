@@ -11,7 +11,11 @@ import { V2Order, V2Prescription, V2Payment, type IV2Order } from "./models";
 import { Inventory } from "../../inventory/model";
 import { inventoryService } from "../../inventory/service";
 import { DeliverySlot } from "../../delivery/model";
-import { ReviewLease, PharmacyLeg } from "../pharmacist/models";
+import {
+  ReviewLease,
+  PharmacyLeg,
+  PharmacyAccount,
+} from "../pharmacist/models";
 import {
   audit,
   clinical,
@@ -104,13 +108,24 @@ async function rxGate(order: IV2Order, s: ClientSession) {
     _id: order.prescriptionId,
     orderId: order._id,
     status: "APPROVED",
+    customerId: order.customerId,
+    $or: [{ expiresAt: null }, { expiresAt: { $gt: new Date() } }],
     clinicalVerified: true,
     reviewedBasketHash: basketHash(order.items),
   }).session(s);
-  if (!rx)
+  const qualified =
+    rx?.reviewedBy &&
+    (await PharmacyAccount.exists({
+      _id: rx.reviewedBy,
+      storeId: order.storeId,
+      role: "pharmacist",
+      status: "active",
+      clinicalApproved: true,
+    }).session(s));
+  if (!qualified)
     throw new PortalError(
       "RX_NOT_APPROVED",
-      "Current items need a valid pharmacist review.",
+      "Current items need an unexpired review by an active pharmacist assigned to this store.",
     );
 }
 export async function decidePrescription(
@@ -155,6 +170,8 @@ export async function decidePrescription(
       const rx = await V2Prescription.findOne({
         _id: order.prescriptionId,
         orderId: order._id,
+        customerId: order.customerId,
+        $or: [{ expiresAt: null }, { expiresAt: { $gt: new Date() } }],
         status: { $in: ["UPLOADED", "PENDING_REVIEW"] },
       }).session(s);
       if (!rx)

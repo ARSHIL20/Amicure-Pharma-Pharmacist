@@ -1,3 +1,5 @@
+import { useClinicalStatus } from "./clinical/api";
+import { Clinical, clinicalTabs } from "./Clinical";
 import { useEffect, useState, type FormEvent } from "react";
 import {
   NavLink,
@@ -357,8 +359,26 @@ export function App() {
     [theme, setTheme] = useState(
       () => localStorage.getItem("amicure-pharmacy-theme") ?? "system",
     );
-  const client = useQueryClient(),
-    location = useLocation();
+  const clinicalStatus = useClinicalStatus(
+    account?.role === "pharmacist" && account.storeStatus === "active",
+  );
+  const navigation = clinicalStatus.data?.available
+    ? [
+        ...nav.slice(0, 3),
+        {
+          path: "/prescription-review",
+          label: "Clinical workspace",
+          icon: FileCheck2,
+        },
+        ...nav.slice(3),
+      ]
+    : nav;
+  const location = useLocation();
+  const pageName =
+    clinicalTabs.find((t) => t.path === location.pathname)?.label ??
+    nav.find((t) => t.path === location.pathname)?.label ??
+    "Order detail";
+  const client = useQueryClient();
   useEffect(() => {
     const media = matchMedia("(prefers-color-scheme: dark)");
     const set = () => {
@@ -382,8 +402,8 @@ export function App() {
   }, [client]);
   useEffect(() => {
     setMenu(false);
-    document.title = `${nav.find((x) => x.path === location.pathname)?.label ?? "Order detail"} | Amicure Pharmacy`;
-  }, [location.pathname]);
+    document.title = `${pageName} | Amicure Pharmacy`;
+  }, [location.pathname, pageName]);
   async function signOut() {
     try {
       await logout();
@@ -394,7 +414,7 @@ export function App() {
   }
   if (loading) return <Loading />;
   if (!account) return <SignIn signedIn={setAccount} />;
-  const visible = nav.filter(
+  const visible = navigation.filter(
     (n) =>
       (n.path !== "/team" || account.owner) &&
       (n.path !== "/prescriptions" || account.role === "pharmacist"),
@@ -475,10 +495,7 @@ export function App() {
             </button>
             <span>Pharmacy</span>
             <ChevronRight size={14} />
-            <strong>
-              {nav.find((x) => x.path === location.pathname)?.label ??
-                "Order detail"}
-            </strong>
+            <strong>{pageName}</strong>
           </div>
           <div>
             <span className="scope-chip">
@@ -523,6 +540,19 @@ export function App() {
                   )
                 }
               />
+              {clinicalTabs.map((t) => (
+                <Route
+                  key={t.path}
+                  path={t.path}
+                  element={
+                    account.role === "pharmacist" ? (
+                      <Clinical path={t.path} />
+                    ) : (
+                      <Navigate to="/" replace />
+                    )
+                  }
+                />
+              ))}
               <Route path="/inventory" element={<Inventory />} />
               <Route
                 path="/team"

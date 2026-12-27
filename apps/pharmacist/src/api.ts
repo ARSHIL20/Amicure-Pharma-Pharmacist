@@ -43,7 +43,9 @@ export async function api<T = any>(
   if (response.status === 401 && retry && !path.startsWith("/auth/")) {
     try {
       await refresh();
-      return api<T>(path, options, false);
+      // Reopen clinical mutations explicitly after a session refresh.
+      if (!(path.startsWith("/clinical/v3/") && options.method === "POST"))
+        return api<T>(path, options, false);
     } catch {
       token = null;
       onExpired();

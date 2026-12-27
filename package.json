@@ -65,7 +65,9 @@
     "zip:pharmacist": "python3 scripts/package-pharmacist.py",
     "test:pharmacist:browser": "node --import tsx scripts/pharmacist-browser-smoke.ts",
     "pharmacist:shortages": "node --import tsx scripts/aggregate-pharmacy-shortages.ts",
-    "pharmacist:migrate": "node --import tsx scripts/migrate-pharmacy-accounts.ts"
+    "pharmacist:migrate": "node --import tsx scripts/migrate-pharmacy-accounts.ts",
+    "demo:pharmacist:v3": "npm run build:shared && node --import tsx scripts/pharmacist-v3-demo.ts",
+    "test:pharmacist:v3:browser": "node --import tsx scripts/pharmacist-v3-browser.ts"
   },
   "dependencies": {
     "concurrently": "^8.2.0",

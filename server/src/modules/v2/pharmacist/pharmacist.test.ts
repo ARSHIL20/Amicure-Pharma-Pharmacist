@@ -805,3 +805,78 @@ it("an audit failure rolls packing and stock back together", async () => {
     "ACCEPTED",
   );
 });
+
+it.each(["suspended", "unapproved", "reassigned", "expired-prescription"])(
+  "rechecks the original reviewer and prescription before packing: %s",
+  async (change) => {
+    const row = await order(true);
+    const decision = await reviewInput(row);
+    await decidePrescription(actor, String(row._id), decision, randomUUID());
+    await transitionOrder(
+      actor,
+      String(row._id),
+      { version: 2, action: "accept", reason: "Verify physical stock" },
+      randomUUID(),
+    );
+    if (change === "expired-prescription")
+      await V2Prescription.updateOne(
+        { _id: row.prescriptionId },
+        { expiresAt: new Date(Date.now() - 1000) },
+      );
+    else
+      await PharmacyAccount.updateOne(
+        { _id: owner._id },
+        change === "suspended"
+          ? { status: "suspended" }
+          : change === "unapproved"
+            ? { clinicalApproved: false }
+            : { storeId: otherStore._id },
+      );
+    await expect(
+      transitionOrder(
+        actor,
+        String(row._id),
+        { version: 3, action: "pack", reason: "Verify physical stock" },
+        randomUUID(),
+      ),
+    ).rejects.toMatchObject({ code: "RX_NOT_APPROVED" });
+    expect((await V2Order.findById(row._id))!.state).toBe("ACCEPTED");
+    expect(await Inventory.findOne({ pharmacyId: store._id })).toMatchObject({
+      reservedQuantity: 2,
+      stockQuantity: 10,
+    });
+  },
+);
+
+it("protects clinical routes with the live store, credential and session checks", async () => {
+  const path = base + "/clinical/v3";
+  const makeGet = (url: string, appInstance = app) =>
+    request(appInstance)
+      .get(path + url)
+      .set(headers)
+      .set("Authorization", "Bearer " + access);
+  expect((await makeGet("/status").expect(200)).body.available).toBe(false);
+  await makeGet("/reviews").expect(503);
+  try {
+    process.env.PHARMACIST_V3_MODE = "development-demo";
+    process.env.PHARMACIST_V3_DEMO_STORE = String(store._id);
+    const demoApp = createApp();
+    await makeGet("/reviews", demoApp).expect(200);
+    await makeGet("/reviews/RX-201/context", demoApp).expect(403);
+    process.env.PHARMACIST_V3_DEMO_STORE = String(otherStore._id);
+    await makeGet("/reviews", createApp()).expect(403);
+    await PharmacyAccount.updateOne(
+      { _id: owner._id },
+      { clinicalApproved: false },
+    );
+    await makeGet("/reviews", demoApp).expect(403);
+    await PharmacyAccount.updateOne(
+      { _id: owner._id },
+      { status: "suspended" },
+    );
+    await makeGet("/reviews", demoApp).expect(401);
+  } finally {
+    delete process.env.PHARMACIST_V3_MODE;
+    delete process.env.PHARMACIST_V3_DEMO_STORE;
+  }
+});

@@ -11,7 +11,7 @@ root = Path(__file__).resolve().parents[1]
 output = Path(os.environ.get('PHARMACIST_ZIP_PATH', str(root.parent / 'Amicure_Pharmacist_Portal.zip'))).resolve()
 files = subprocess.check_output(['git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], cwd=root).decode().split('\0')
 folders = ('apps/pharmacist/', 'server/', 'shared/', 'docs/pharmacist/', 'docs/PHASE-REPORTS/', 'docs/v2/', 'deploy/pharmacist/')
-exact = {'tsconfig.json', 'vitest.config.ts', '.eslintrc.cjs', '.eslintrc.js', '.gitignore', 'scripts/pharmacist-server.ts', 'scripts/migrate-pharmacy-accounts.ts', 'scripts/pharmacist-browser-smoke.ts', 'scripts/check-boundaries.mjs', 'scripts/aggregate-pharmacy-shortages.ts', 'scripts/package-pharmacist.py'}
+exact = {'tsconfig.json', 'vitest.config.ts', '.eslintrc.cjs', '.eslintrc.js', '.gitignore', 'scripts/pharmacist-server.ts', 'scripts/pharmacist-v3-demo.ts', 'scripts/pharmacist-v3-browser.ts', 'scripts/migrate-pharmacy-accounts.ts', 'scripts/pharmacist-browser-smoke.ts', 'scripts/check-boundaries.mjs', 'scripts/aggregate-pharmacy-shortages.ts', 'scripts/package-pharmacist.py'}
 with tempfile.TemporaryDirectory(prefix='amicure-pharmacist-package-') as temporary:
     staging = Path(temporary) / 'Amicure_Pharmacist_Portal'
     staging.mkdir()
@@ -30,6 +30,9 @@ with tempfile.TemporaryDirectory(prefix='amicure-pharmacist-package-') as tempor
     manifest['name'] = 'amicure-pharmacist-kit'
     manifest['workspaces'] = ['apps/pharmacist', 'server', 'shared']
     manifest['scripts'] = {
+        'demo:pharmacist:v3': manifest['scripts']['demo:pharmacist:v3'],
+        'test:pharmacist:v3:browser': manifest['scripts']['test:pharmacist:v3:browser'],
+        'test:pharmacist:v3': 'vitest run server/src/modules/v3/pharmacist',
         'build:shared': 'tsc --project shared/tsconfig.json',
         'build:pharmacist': 'npm run build --workspace @amicure/pharmacist',
         'build:server': 'tsc --project server/tsconfig.json',
@@ -54,7 +57,11 @@ with tempfile.TemporaryDirectory(prefix='amicure-pharmacist-package-') as tempor
     (staging / 'package-lock.json').write_text(json.dumps(lock, indent=2) + '\n')
     (staging / 'README.md').write_text("""# Amicure Pharmacist Portal — source kit
 
-Read **docs/pharmacist/README.md** first, including the production blockers.
+Read **docs/pharmacist/V3.md** for the training workflow, the V2 baseline and the feature matrix.
+Run `npm ci` followed by `npm run demo:pharmacist:v3` to start the local V3 training workspace.
+Open http://localhost:5174/prescription-review and use the training login printed in the terminal.
+
+For the existing V2 deployment see **docs/pharmacist/README.md**.
 This kit contains apps/pharmacist and the required existing server/shared source.
 Consumer and admin frontends are excluded. Use the SAME shared database and domain
 services as the consumer portal; do not create a disconnected production backend.
