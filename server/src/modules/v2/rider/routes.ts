@@ -31,6 +31,7 @@ import {
   type DeliveryFailureReason,
 } from "./ledger.service";
 import { estimateDeliveryEta, recordRiderLocation } from "./location.service";
+import { getV4TaskById, listV4Tasks, transitionV4Task } from "./v4-tasks.service";
 import { RIDER_REFRESH_COOKIE, V2Rider } from "./models";
 
 const PhoneSchema = z.object({
@@ -459,6 +460,74 @@ export function createRiderRoutes(): Router {
       }
     }
   );
+
+  // V4 Delegated Community & Lab Logistics Tasks (disabled by default via FLAG_V4_COMMUNITY_TASKS)
+  router.get(
+    "/v4/tasks",
+    requireApprovedRider,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const labQualified = req.headers["x-rider-lab-qualified"] === "true";
+        const tasks = await listV4Tasks(req.portalIdentity!.userId, labQualified);
+        res.json({ ok: true, data: { tasks } });
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
+  router.get(
+    "/v4/tasks/:id",
+    requireApprovedRider,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const labQualified = req.headers["x-rider-lab-qualified"] === "true";
+        const task = await getV4TaskById(req.portalIdentity!.userId, req.params.id, labQualified);
+        res.json({ ok: true, data: task });
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
+  for (const action of [
+    "accept",
+    "decline",
+    "arrive",
+    "pickup",
+    "handover",
+    "exception",
+    "return",
+  ] as const) {
+    router.post(
+      `/v4/tasks/:id/${action}`,
+      requireApprovedRider,
+      async (req: Request, res: Response, next: NextFunction) => {
+        try {
+          const idempotencyKey = String(req.headers["idempotency-key"] || "");
+          if (!idempotencyKey) {
+            throw new PortalError("VALIDATION_ERROR", "Idempotency-Key header is required.");
+          }
+          const body = z
+            .object({
+              expectedRevision: z.number().int().min(1),
+              proofCode: z.string().max(32).optional(),
+              packageCount: z.number().int().min(1).optional(),
+              sealIntact: z.boolean().optional(),
+              reason: z.string().max(200).optional(),
+            })
+            .parse(req.body);
+          const task = await transitionV4Task(req.portalIdentity!.userId, req.params.id, action, {
+            ...body,
+            idempotencyKey,
+          });
+          res.json({ ok: true, data: task });
+        } catch (err) {
+          next(err);
+        }
+      }
+    );
+  }
 
   return router;
 }

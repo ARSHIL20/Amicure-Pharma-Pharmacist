@@ -26,15 +26,32 @@ export const DeliveriesPage: React.FC = () => {
   const rider = useAuthStore((s) => s.rider);
   const [loading, setLoading] = useState(true);
   const [delivery, setDelivery] = useState<ActiveDelivery | null>(null);
+  const [v4Tasks, setV4Tasks] = useState<
+    Array<{
+      taskId: string;
+      taskType: "NGO_PICKUP" | "LAB_COURIER";
+      opaqueRef: string;
+      state: string;
+      revision: number;
+      zone: string;
+      windowLabel: string;
+      packageCount: number;
+      handlingCode: string;
+    }>
+  >([]);
   const [pickupCode, setPickupCode] = useState("");
   const [customerOtp, setCustomerOtp] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const loadDelivery = () => {
-    apiRequest<{ active: ActiveDelivery | null }>("/deliveries")
-      .then((res) => {
-        setDelivery(res.active);
+    Promise.all([
+      apiRequest<{ active: ActiveDelivery | null }>("/deliveries"),
+      apiRequest<{ tasks: typeof v4Tasks }>("/v4/tasks").catch(() => ({ tasks: [] })),
+    ])
+      .then(([delRes, v4Res]) => {
+        setDelivery(delRes.active);
+        setV4Tasks(v4Res.tasks ?? []);
         setError(null);
       })
       .catch((err) => {
@@ -130,9 +147,38 @@ export const DeliveriesPage: React.FC = () => {
     <div className="space-y-4 animate-fade-in">
       <h1 className="text-xl font-bold">Assigned Deliveries</h1>
 
+      {busy && (
+        <div role="status" className="card p-3 border-info/30 bg-info/10 text-xs text-info font-medium">
+          Awaiting server confirmation...
+        </div>
+      )}
+
       {error && (
         <div role="alert" className="card p-3 border-danger/30 bg-danger/10 text-xs text-danger">
           {error}
+        </div>
+      )}
+
+      {v4Tasks.length > 0 && (
+        <div className="space-y-3">
+          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
+            Delegated Logistics Tasks
+          </h2>
+          {v4Tasks.map((task) => (
+            <div key={task.taskId} className="card p-4 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-xs text-muted-foreground">{task.opaqueRef}</span>
+                <span className="badge-info">{task.state.replace(/_/g, " ")}</span>
+              </div>
+              <div className="text-sm font-semibold">
+                {task.taskType === "NGO_PICKUP" ? "NGO Sealed Pickup" : "Lab Sealed Courier"} ·{" "}
+                {task.packageCount} pkg
+              </div>
+              <div className="text-xs text-muted-foreground">
+                Zone {task.zone} · {task.windowLabel} · Handling: {task.handlingCode}
+              </div>
+            </div>
+          ))}
         </div>
       )}
 
