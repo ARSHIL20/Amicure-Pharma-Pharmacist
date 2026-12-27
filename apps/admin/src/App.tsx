@@ -1,3 +1,4 @@
+import { Healthcare } from "./health/Healthcare";
 import { useEffect, useState, type FormEvent } from "react";
 import {
   NavLink,
@@ -47,6 +48,7 @@ const navigation = [
   { path: "/catalog", title: "Medicine catalog", icon: Pill },
   { path: "/payments", title: "Payments & reviews", icon: Wallet },
   { path: "/operations", title: "Operations", icon: Activity },
+  { path: "/healthcare", title: "Healthcare operations", icon: Activity },
   { path: "/audit", title: "Audit trail", icon: ScrollText },
   { path: "/zones", title: "Zone controls", icon: SlidersHorizontal },
   { path: "/access", title: "Access & security", icon: ShieldCheck },
@@ -322,12 +324,19 @@ export function App() {
         </nav>
         <div className="nav-label">ADMINISTRATION</div>
         <nav aria-label="Administration">
-          {navigation.slice(6).map(({ path, title, icon: Icon }) => (
-            <NavLink key={path} to={path}>
-              <Icon size={18} />
-              <span>{title}</span>
-            </NavLink>
-          ))}
+          {navigation
+            .slice(6)
+            .filter(
+              (n) =>
+                n.path !== "/healthcare" ||
+                Boolean(account.healthCapabilities?.length),
+            )
+            .map(({ path, title, icon: Icon }) => (
+              <NavLink key={path} to={path}>
+                <Icon size={18} />
+                <span>{title}</span>
+              </NavLink>
+            ))}
         </nav>
         <div className="sidebar-note">
           <ShieldCheck size={22} />
@@ -400,6 +409,7 @@ export function App() {
             <Route path="/pharmacies" element={<Pharmacies />} />
             <Route path="/catalog" element={<Catalog />} />
             <Route path="/payments" element={<Payments />} />
+            <Route path="/healthcare" element={<Healthcare />} />
             <Route path="/audit" element={<Audit />} />
             <Route path="/access" element={<Access account={account} />} />
             <Route path="/zones" element={<Zones account={account} />} />

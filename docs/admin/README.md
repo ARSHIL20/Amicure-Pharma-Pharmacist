@@ -1,5 +1,6 @@
 # Amicure Pharma — private administration
 
+See [V3 healthcare operations](V3.md) for the runnable clinical operations demo, permission setup and release status.
 A separate React app in `apps/admin`, backed by additive `/api/v2/admin` routes in the existing Express backend. It uses the **same MongoDB database** as the consumer portal. There is no second commerce, payment, clinical or delivery engine.
 
 Built from `04_Admin_Private_Prompt.pdf` (eight phases) against the consumer implementation at commit `3181fe4`. The latest request authorizes this implementation across the phases. The original prompt's production approvals are still release gates.
