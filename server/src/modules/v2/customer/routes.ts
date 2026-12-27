@@ -72,6 +72,7 @@ import {
 import { evaluateDdi } from "./ddi.service";
 import { listConsents, upsertConsent } from "./consent.service";
 import { registerDevice } from "./device.service";
+import { createCustomerV4Routes } from "./v4/routes";
 import {
   createReminder,
   deleteReminder,
@@ -855,6 +856,9 @@ export function createCustomerRoutes(): Router {
       }
     },
   );
+
+  // ─── V4 Consumer Healthcare + Community (mounted at /api/v2/customer/v4) ─
+  router.use("/v4", createCustomerV4Routes());
 
   // ─── Provider webhook (unauthenticated by design) ──────────────────────────
 

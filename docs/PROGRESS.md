@@ -526,3 +526,19 @@ consent text) — see `docs/v2/DEPENDENCIES.md` §6 for the consequence of each.
 | Consumer UI (`/prescriptions`, `/assistant`, `/pharmacist-chat`, `/consultations`, `/health-records`, `/settings/accessibility`) | ✅ `implemented-and-tested` | `npm run lint`, `npm run typecheck`, `npm run build` (1,933 modules), `npm run test` (61 files, 486 tests), `npm run test:browser` passed |
 
 > Also see [docs/PHASE-REPORTS/v3-rider-handover.md](./PHASE-REPORTS/v3-rider-handover.md) for the Rider V3 verified-fulfilment handover on `feature/v3-delivery-verified-fulfilment`.
+
+---
+
+## V4 Track: Consumer Portal (Emergency + Community) & Rider Logistics — LOCAL SIMULATION / VERIFIED ✅ (2026-12-27)
+
+**Branch:** `Amicure-Pharma` (merged `feature/v3-consumer-healthcare-companion` @ `7bd465d` + `Amicure-Pharma-Delivery` @ `8045d12`)  
+**Shared V4 Consumer Contract:** `v4-consumer-local-0.1`  
+**Handover Docs:** [docs/v4/CONSUMER.md](./v4/CONSUMER.md) · [docs/v4/RIDER.md](./v4/RIDER.md)
+
+| Scope | Status | Verification Summary |
+| --- | --- | --- |
+| Shared V4 contracts (`shared/src/v4/*`) & default-OFF pilot flags | ✅ `implemented-and-tested` | `npm run test:shared` (8 files, 64 tests passed, incl. `v4/contracts.test.ts` 2/2) |
+| Emergency SOS + 112 pre-login/offline access + Scoped Passport (`FLAG_V4_SOS`) | ✅ `implemented-and-tested` *(external EMS / SMS adapters `local_simulation`)* | Verified in `server/src/modules/v2/customer/v4/routes.test.ts` (7/7) & `scripts/browser-v4-e2e.ts` |
+| Doctor Home Visits (`FLAG_V4_VISITS`), Home Lab Testing (`FLAG_V4_LABS`), Medicine Donations (`FLAG_V4_DONATIONS`) | ✅ `implemented-and-tested` *(partner dispatch / NABL / NGO `local_simulation`, Rider `V4LogisticsTask` integrated)* | Concurrent slot race (`409`), V3 pharmacist e-Rx routing, signed `no-store` lab reports, & non-tax donation quarantine verified |
+| Insurance Eligibility & Claims (`FLAG_V4_INSURANCE`), Employer Benefits (`FLAG_V4_BENEFITS`), Reviewed AYUSH (`FLAG_V4_AYUSH`), Voice Refill Drafts (`FLAG_V4_REFILL_DRAFTS`) | ✅ `implemented-and-tested` *(PM-JAY / TPA / Alexa-Google `local_simulation`)* | `NEEDS_INFO` `409` guard, exhausted cap self-pay fallback, suspended AYUSH exclusion, & reauthenticated cart confirmation verified |
+| Consumer V4 UI (`client/src/pages/v4/*`), typed client (`client/src/api/v4.ts`) & flag-gated Care Hub navigation | ✅ `implemented-and-tested` | `npm run lint`, `npm run typecheck`, `npm run build` (1,947 modules), `npm run test` (64 files, 497 tests), `npm run test:browser`, `npm run test:browser:v4` passed |

@@ -72,6 +72,37 @@ const V3AccessibilitySettingsPage = lazy(() =>
     default: m.V3AccessibilitySettingsPage,
   }))
 );
+const V4SosPage = lazy(() =>
+  import("@/pages/v4/V4SosPage").then((m) => ({ default: m.V4SosPage }))
+);
+const V4EmergencyPassportPage = lazy(() =>
+  import("@/pages/v4/V4EmergencyPassportPage").then((m) => ({
+    default: m.V4EmergencyPassportPage,
+  }))
+);
+const V4VisitsPage = lazy(() =>
+  import("@/pages/v4/V4VisitsPage").then((m) => ({ default: m.V4VisitsPage }))
+);
+const V4LabBookingsPage = lazy(() =>
+  import("@/pages/v4/V4LabBookingsPage").then((m) => ({ default: m.V4LabBookingsPage }))
+);
+const V4DonationsPage = lazy(() =>
+  import("@/pages/v4/V4DonationsPage").then((m) => ({ default: m.V4DonationsPage }))
+);
+const V4EligibilityPage = lazy(() =>
+  import("@/pages/v4/V4InsurancePage").then((m) => ({ default: m.V4EligibilityPage }))
+);
+const V4ClaimsPage = lazy(() =>
+  import("@/pages/v4/V4InsurancePage").then((m) => ({ default: m.V4ClaimsPage }))
+);
+const V4BenefitsPage = lazy(() =>
+  import("@/pages/v4/V4BenefitsPage").then((m) => ({ default: m.V4BenefitsPage }))
+);
+const V4RefillsAndAyushPage = lazy(() =>
+  import("@/pages/v4/V4RefillsAndAyushPage").then((m) => ({
+    default: m.V4RefillsAndAyushPage,
+  }))
+);
 
 function PageLoader() {
   return (
@@ -96,6 +127,16 @@ const router = createBrowserRouter([
       <RequireGuest>
         <LoginPage />
       </RequireGuest>
+    ),
+  },
+  {
+    path: "/sos",
+    element: (
+      <ErrorBoundary>
+        <Suspense fallback={<PageLoader />}>
+          <V4SosPage />
+        </Suspense>
+      </ErrorBoundary>
     ),
   },
 
@@ -126,6 +167,14 @@ const router = createBrowserRouter([
       { path: "consultations", element: <V3ConsultationsPage /> },
       { path: "health-records", element: <V3HealthRecordsPage /> },
       { path: "settings/accessibility", element: <V3AccessibilitySettingsPage /> },
+      { path: "care/passport", element: <V4EmergencyPassportPage /> },
+      { path: "visits", element: <V4VisitsPage /> },
+      { path: "lab-bookings", element: <V4LabBookingsPage /> },
+      { path: "donations", element: <V4DonationsPage /> },
+      { path: "eligibility", element: <V4EligibilityPage /> },
+      { path: "claims", element: <V4ClaimsPage /> },
+      { path: "benefits", element: <V4BenefitsPage /> },
+      { path: "refill-drafts", element: <V4RefillsAndAyushPage /> },
     ],
   },
 

@@ -7,7 +7,9 @@
 
 import { useState, type UIEvent } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
-import { HeartPulse, MapPin, Moon, Sun, X } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { HeartPulse, MapPin, Moon, ShieldAlert, Sun, X } from "lucide-react";
+import { v4Api } from "@/api/v4";
 import { cn } from "@/lib/utils";
 import { useCartStore } from "@/store/cart.store";
 import { useThemeStore } from "@/store/theme.store";
@@ -112,6 +114,38 @@ export function CustomerLayout() {
   const [isBottomNavVisible, setIsBottomNavVisible] = useState(false);
   const [careMenuOpen, setCareMenuOpen] = useState(false);
 
+  const { data: v4Contract } = useQuery({
+    queryKey: ["v4", "contract"],
+    queryFn: () => v4Api.getContract(),
+    staleTime: 60_000,
+    retry: 0,
+  });
+
+  const enabledFlags = new Set(
+    (v4Contract?.features ?? []).filter((f) => f.enabled).map((f) => f.flag),
+  );
+  const v4CareItems = [
+    ...(enabledFlags.has("FLAG_V4_SOS")
+      ? [
+          { to: "/sos", label: "Emergency SOS (112)" },
+          { to: "/care/passport", label: "Emergency Passport" },
+        ]
+      : []),
+    ...(enabledFlags.has("FLAG_V4_VISITS") ? [{ to: "/visits", label: "Doctor Home Visits" }] : []),
+    ...(enabledFlags.has("FLAG_V4_LABS") ? [{ to: "/lab-bookings", label: "Home Lab Tests" }] : []),
+    ...(enabledFlags.has("FLAG_V4_DONATIONS") ? [{ to: "/donations", label: "Donate Medicines" }] : []),
+    ...(enabledFlags.has("FLAG_V4_INSURANCE")
+      ? [
+          { to: "/eligibility", label: "Insurance Eligibility" },
+          { to: "/claims", label: "Insurance Claims" },
+        ]
+      : []),
+    ...(enabledFlags.has("FLAG_V4_BENEFITS") ? [{ to: "/benefits", label: "Employer Benefits" }] : []),
+    ...(enabledFlags.has("FLAG_V4_AYUSH") || enabledFlags.has("FLAG_V4_REFILL_DRAFTS")
+      ? [{ to: "/refill-drafts", label: "Voice Refills & AYUSH" }]
+      : []),
+  ];
+
   const handleContentScroll = (event: UIEvent<HTMLElement>) => {
     const content = event.currentTarget;
     const isAtBottom =
@@ -131,6 +165,16 @@ export function CustomerLayout() {
               <MapPin className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
               <span>Prayagraj · 211001</span>
             </div>
+            {enabledFlags.has("FLAG_V4_SOS") && (
+              <Link
+                to="/sos"
+                id="nav-v4-sos"
+                className="inline-flex h-10 items-center gap-1 rounded-full border border-danger/40 bg-danger/10 px-3 text-xs font-bold text-danger transition-colors hover:bg-danger/20"
+              >
+                <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>SOS 112</span>
+              </Link>
+            )}
             <button
               type="button"
               id="nav-v3-companion"
@@ -178,6 +222,7 @@ export function CustomerLayout() {
                 { to: "/consultations", label: "Doctor Video" },
                 { to: "/health-records", label: "Health Records & ABHA" },
                 { to: "/settings/accessibility", label: "Elderly Mode" },
+                ...v4CareItems,
               ].map((item) => (
                 <NavLink
                   key={item.to}

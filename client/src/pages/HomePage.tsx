@@ -33,6 +33,7 @@ import { AmicureHero } from "@/components/ui/gradient-bar-hero-section";
 import { MedicineCard } from "@/components/MedicineCard";
 import { PrescriptionUploader } from "@/components/PrescriptionUploader";
 import { searchMedicines } from "@/api/medicines";
+import { v4Api } from "@/api/v4";
 import { useAuthStore } from "@/store/auth.store";
 
 const CATEGORIES = [
@@ -105,6 +106,16 @@ export function HomePage(): ReactElement {
     queryKey: ["featuredMedicines"],
     queryFn: () => searchMedicines({ limit: 6 }),
   });
+
+  const { data: v4Contract } = useQuery({
+    queryKey: ["v4", "contract"],
+    queryFn: () => v4Api.getContract(),
+    staleTime: 60_000,
+    retry: 0,
+  });
+  const enabledV4Flags = new Set(
+    (v4Contract?.features ?? []).filter((f) => f.enabled).map((f) => f.flag),
+  );
 
   const featuredMedicines = medicinesData?.data || [];
   const isDemoCatalog = featuredMedicines.some((medicine) => medicine.isTestData);
@@ -261,6 +272,65 @@ export function HomePage(): ReactElement {
           </div>
         )}
       </section>
+
+      {/* 3b. Active V4 Emergency & Community Pilots (hidden automatically when V4 flags are OFF) */}
+      {enabledV4Flags.size > 0 && (
+        <section className="mb-8 rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-bold text-foreground">Emergency &amp; Community Care</h2>
+              <p className="text-xs text-muted-foreground">
+                Active Prayagraj pilots — call 112 directly for life-threatening emergencies.
+              </p>
+            </div>
+            {enabledV4Flags.has("FLAG_V4_SOS") && (
+              <Link
+                to="/sos"
+                className="rounded-button bg-danger/10 border border-danger/40 px-3 py-2 text-xs font-bold text-danger hover:bg-danger/15 min-h-[44px] inline-flex items-center"
+              >
+                Open Emergency SOS (112)
+              </Link>
+            )}
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {enabledV4Flags.has("FLAG_V4_SOS") && (
+              <Link to="/care/passport" className="rounded-xl border border-border p-3 text-xs font-semibold hover:border-primary/40">
+                Emergency Passport
+              </Link>
+            )}
+            {enabledV4Flags.has("FLAG_V4_VISITS") && (
+              <Link to="/visits" className="rounded-xl border border-border p-3 text-xs font-semibold hover:border-primary/40">
+                Doctor Home Visits
+              </Link>
+            )}
+            {enabledV4Flags.has("FLAG_V4_LABS") && (
+              <Link to="/lab-bookings" className="rounded-xl border border-border p-3 text-xs font-semibold hover:border-primary/40">
+                Home Lab Testing
+              </Link>
+            )}
+            {enabledV4Flags.has("FLAG_V4_DONATIONS") && (
+              <Link to="/donations" className="rounded-xl border border-border p-3 text-xs font-semibold hover:border-primary/40">
+                Medicine Donations
+              </Link>
+            )}
+            {enabledV4Flags.has("FLAG_V4_INSURANCE") && (
+              <Link to="/eligibility" className="rounded-xl border border-border p-3 text-xs font-semibold hover:border-primary/40">
+                Insurance &amp; Claims
+              </Link>
+            )}
+            {enabledV4Flags.has("FLAG_V4_BENEFITS") && (
+              <Link to="/benefits" className="rounded-xl border border-border p-3 text-xs font-semibold hover:border-primary/40">
+                Employer Benefits
+              </Link>
+            )}
+            {(enabledV4Flags.has("FLAG_V4_AYUSH") || enabledV4Flags.has("FLAG_V4_REFILL_DRAFTS")) && (
+              <Link to="/refill-drafts" className="rounded-xl border border-border p-3 text-xs font-semibold hover:border-primary/40">
+                Voice Refills &amp; AYUSH
+              </Link>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* 4. Regulatory Trust & Clinical Safety Badges */}
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-6 border-t border-border/60">
