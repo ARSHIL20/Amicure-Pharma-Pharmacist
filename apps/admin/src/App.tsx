@@ -1,3 +1,5 @@
+import {CommunityAdmin} from "./community/Community";
+import {useCommunityStatus} from "./community/api";
 import { Healthcare } from "./health/Healthcare";
 import { useEffect, useState, type FormEvent } from "react";
 import {
@@ -48,6 +50,7 @@ const navigation = [
   { path: "/catalog", title: "Medicine catalog", icon: Pill },
   { path: "/payments", title: "Payments & reviews", icon: Wallet },
   { path: "/operations", title: "Operations", icon: Activity },
+  { path:"/healthcare/community",title:"Emergency & community",icon:Activity },
   { path: "/healthcare", title: "Healthcare operations", icon: Activity },
   { path: "/audit", title: "Audit trail", icon: ScrollText },
   { path: "/zones", title: "Zone controls", icon: SlidersHorizontal },
@@ -267,6 +270,7 @@ export function App() {
   const [theme, setTheme] = useState(
     () => localStorage.getItem("amicure-admin-theme") ?? "light",
   );
+  const community=useCommunityStatus(Boolean(account?.healthCapabilities?.some(c=>c.startsWith("community."))));
   const queryClient = useQueryClient(),
     location = useLocation();
   useEffect(() => {
@@ -325,7 +329,7 @@ export function App() {
         <div className="nav-label">ADMINISTRATION</div>
         <nav aria-label="Administration">
           {navigation
-            .slice(6)
+            .slice(6).filter(n=>n.path!=="/healthcare/community" || (community.data?.mode==="local_simulation" && community.data.permissions.length>0))
             .filter(
               (n) =>
                 n.path !== "/healthcare" ||
@@ -409,6 +413,7 @@ export function App() {
             <Route path="/pharmacies" element={<Pharmacies />} />
             <Route path="/catalog" element={<Catalog />} />
             <Route path="/payments" element={<Payments />} />
+            <Route path="/healthcare/community" element={<CommunityAdmin/>}/>
             <Route path="/healthcare" element={<Healthcare />} />
             <Route path="/audit" element={<Audit />} />
             <Route path="/access" element={<Access account={account} />} />

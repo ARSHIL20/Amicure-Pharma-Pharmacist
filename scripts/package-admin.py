@@ -10,8 +10,8 @@ import zipfile
 root = Path(__file__).resolve().parents[1]
 output = Path(os.environ.get('ADMIN_ZIP_PATH', str(root.parent / 'Amicure_Private_Admin_Portal.zip'))).resolve()
 files = subprocess.check_output(['git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], cwd=root).decode().split('\0')
-folders = ('apps/admin/', 'server/', 'shared/', 'docs/admin/', 'docs/v2/', 'docs/v3/', 'services/clinical-ocr/', 'deploy/admin/')
-exact = {'scripts/admin-health-access.ts', 'scripts/admin-v3-browser.ts', 'scripts/admin-v3-demo.ts', 'scripts/healthcare-ocr-worker.ts', 'tsconfig.json', 'vitest.config.ts', '.eslintrc.cjs', '.eslintrc.js', '.gitignore', 'scripts/admin-server.ts', 'scripts/create-admin.ts', 'scripts/admin-browser-smoke.ts', 'scripts/check-boundaries.mjs', 'scripts/package-admin.py'}
+folders = ('docs/v4/', 'apps/admin/', 'server/', 'shared/', 'docs/admin/', 'docs/v2/', 'docs/v3/', 'services/clinical-ocr/', 'deploy/admin/')
+exact = {'scripts/community-v4-fixtures.ts','scripts/admin-health-access.ts', 'scripts/admin-v3-browser.ts', 'scripts/admin-v3-demo.ts', 'scripts/healthcare-ocr-worker.ts', 'tsconfig.json', 'vitest.config.ts', '.eslintrc.cjs', '.eslintrc.js', '.gitignore', 'scripts/admin-server.ts', 'scripts/create-admin.ts', 'scripts/admin-browser-smoke.ts', 'scripts/check-boundaries.mjs', 'scripts/package-admin.py'}
 with tempfile.TemporaryDirectory(prefix='amicure-admin-package-') as temporary:
     staging = Path(temporary) / 'Amicure_Private_Admin_Portal'
     staging.mkdir()
@@ -40,7 +40,7 @@ with tempfile.TemporaryDirectory(prefix='amicure-admin-package-') as temporary:
         'typecheck': 'npm run build:shared && tsc --project server/tsconfig.json --noEmit && npm run typecheck --workspace @amicure/admin',
         'lint': 'eslint server shared apps/admin --ext .ts,.tsx',
     }
-    for key in ['test:admin:v3:browser','demo:admin:v3','admin:health-access','test:healthcare:v3','healthcare:ocr','migrate']:
+    for key in ['demo:admin:v4','test:community:v4','test:admin:v3:browser','demo:admin:v3','admin:health-access','test:healthcare:v3','healthcare:ocr','migrate']:
         manifest['scripts'][key] = json.loads((root / 'package.json').read_text())['scripts'][key]
     (staging / 'package.json').write_text(json.dumps(manifest, indent=2) + '\n')
     # Preserve exact existing resolutions; only omit the consumer workspace, which is not shipped.

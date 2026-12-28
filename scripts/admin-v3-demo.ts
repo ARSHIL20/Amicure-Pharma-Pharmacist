@@ -1,3 +1,4 @@
+import {seedCommunityTraining} from "./community-v4-fixtures";
 // Local-only demo with a fresh replica set and the real login flow. No external messaging.
 import { randomBytes, randomUUID } from "node:crypto";
 import mongoose from "mongoose";
@@ -135,6 +136,7 @@ async function main() {
       failure: "UNAVAILABLE",
       attempts: 1,
     });
+    if(process.argv.includes("--community")){process.env.COMMUNITY_V4_MODE="local_simulation";await seedCommunityTraining();}
     const api = createApp().listen(0, "127.0.0.1");
     await new Promise<void>((resolve, reject) => {
       api.once("listening", resolve);
@@ -160,7 +162,7 @@ async function main() {
     });
     closeUi = () => ui.close();
     await ui.listen();
-    console.log("Open http://localhost:5176/healthcare");
+    console.log("Open http://localhost:5176/healthcare"+(process.argv.includes("--community")?"/community":""));
     console.log("Training email:", email);
     console.log("Training password:", password);
     const displayCode = () =>
