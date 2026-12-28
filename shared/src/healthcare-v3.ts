@@ -9,6 +9,7 @@ export const healthCapabilities = [
   "knowledge.publish",
   "privacy",
   "rollout",
+  "community.dispatch", "community.partners", "community.claims", "community.privacy", "community.rollout",
 ] as const;
 export type HealthCapability = (typeof healthCapabilities)[number];
 export const healthLocales = ["en", "hi", "bn", "ta", "te"] as const;

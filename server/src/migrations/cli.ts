@@ -1,3 +1,4 @@
+import {communityMigration} from "../modules/v4/migration";
 import {healthFoundationMigration} from "../modules/v3/foundation/migration";
 import {registerMigration} from "./registry";
 import dotenv from "dotenv";
@@ -16,6 +17,7 @@ import { logger } from "../utils/logger";
 async function main(): Promise<void> {
   dotenv.config();
   registerMigration(healthFoundationMigration);
+  registerMigration(communityMigration);
 
   const dryRun = !process.argv.includes("--apply");
   const uri = process.env.MONGODB_URI;

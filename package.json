@@ -73,7 +73,9 @@
     "admin:health-access": "node --import tsx scripts/admin-health-access.ts",
     "test:healthcare:v3": "vitest run server/src/modules/v3/foundation",
     "healthcare:ocr": "node --import tsx scripts/healthcare-ocr-worker.ts",
-    "test:admin:v3:browser": "node --import tsx scripts/admin-v3-browser.ts"
+    "test:admin:v3:browser": "node --import tsx scripts/admin-v3-browser.ts",
+    "demo:pharmacist:v4": "npm run build:shared && node --import tsx scripts/pharmacist-v3-demo.ts --community",
+    "test:community:v4": "vitest run server/src/modules/v4"
   },
   "dependencies": {
     "concurrently": "^8.2.0",

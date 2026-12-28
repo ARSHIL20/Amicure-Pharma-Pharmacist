@@ -1,3 +1,4 @@
+import {communityRoutes} from "../../v4/routes";
 import {healthAdminRoutes} from "../../v3/foundation/admin-routes";
 import { pharmacyAdminHandoff } from "../pharmacist/admin-handoff";
 import { Router, type Request, type RequestHandler } from "express";
@@ -186,6 +187,7 @@ export function createAdminRoutes(): Router {
       .catch(next);
   });
   router.use(pharmacyAdminHandoff());
+  router.use("/v4",communityRoutes("admin"));
   router.use("/healthcare/v3",healthAdminRoutes());
   router.get(
     "/me",

@@ -10,8 +10,8 @@ import zipfile
 root = Path(__file__).resolve().parents[1]
 output = Path(os.environ.get('PHARMACIST_ZIP_PATH', str(root.parent / 'Amicure_Pharmacist_Portal.zip'))).resolve()
 files = subprocess.check_output(['git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], cwd=root).decode().split('\0')
-folders = ('apps/pharmacist/', 'server/', 'shared/', 'docs/pharmacist/', 'docs/PHASE-REPORTS/', 'docs/v2/', 'deploy/pharmacist/')
-exact = {'tsconfig.json', 'vitest.config.ts', '.eslintrc.cjs', '.eslintrc.js', '.gitignore', 'scripts/pharmacist-server.ts', 'scripts/pharmacist-v3-demo.ts', 'scripts/pharmacist-v3-browser.ts', 'scripts/migrate-pharmacy-accounts.ts', 'scripts/pharmacist-browser-smoke.ts', 'scripts/check-boundaries.mjs', 'scripts/aggregate-pharmacy-shortages.ts', 'scripts/package-pharmacist.py'}
+folders = ('docs/v4/', 'apps/pharmacist/', 'server/', 'shared/', 'docs/pharmacist/', 'docs/PHASE-REPORTS/', 'docs/v2/', 'deploy/pharmacist/')
+exact = {'scripts/community-v4-fixtures.ts','tsconfig.json', 'vitest.config.ts', '.eslintrc.cjs', '.eslintrc.js', '.gitignore', 'scripts/pharmacist-server.ts', 'scripts/pharmacist-v3-demo.ts', 'scripts/pharmacist-v3-browser.ts', 'scripts/migrate-pharmacy-accounts.ts', 'scripts/pharmacist-browser-smoke.ts', 'scripts/check-boundaries.mjs', 'scripts/aggregate-pharmacy-shortages.ts', 'scripts/package-pharmacist.py'}
 with tempfile.TemporaryDirectory(prefix='amicure-pharmacist-package-') as temporary:
     staging = Path(temporary) / 'Amicure_Pharmacist_Portal'
     staging.mkdir()
@@ -30,6 +30,8 @@ with tempfile.TemporaryDirectory(prefix='amicure-pharmacist-package-') as tempor
     manifest['name'] = 'amicure-pharmacist-kit'
     manifest['workspaces'] = ['apps/pharmacist', 'server', 'shared']
     manifest['scripts'] = {
+        'demo:pharmacist:v4': manifest['scripts']['demo:pharmacist:v4'],
+        'test:community:v4':manifest['scripts']['test:community:v4'],
         'demo:pharmacist:v3': manifest['scripts']['demo:pharmacist:v3'],
         'test:pharmacist:v3:browser': manifest['scripts']['test:pharmacist:v3:browser'],
         'test:pharmacist:v3': 'vitest run server/src/modules/v3/pharmacist',

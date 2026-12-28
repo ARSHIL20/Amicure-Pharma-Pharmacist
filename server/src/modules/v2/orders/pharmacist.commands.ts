@@ -1,3 +1,5 @@
+import {Work} from "../../v4/models";
+import {publishReadiness} from "../../v4/readiness";
 import { SignedReview } from "../../v3/foundation/models";
 /** Store-scoped commands extend the shared order core. No alternate inventory/payment engine. */
 import type { ClientSession } from "mongoose";
@@ -221,6 +223,9 @@ export async function decidePrescription(
             ? "PENDING_PAYMENT"
             : "PLACED";
       if (input.decision === "approve") {
+        const refill=await Work.findOne({kind:"work-items",orderId:String(order._id),state:"PENDING_REVIEW"}).session(s);
+        if(refill && (refill.basket!==basketHash(order.items)||refill.payablePaise!==order.totals.payablePaise))throw new PortalError("VERSION_CONFLICT","The patient must confirm the updated refill quote.");
+
         const ids = order.items.map((x) => String(x.medicineId));
         if (
           new Set(input.checkedItemIds).size !== ids.length ||
@@ -400,6 +405,8 @@ export async function transitionOrder(
     order.holdExpiresAt = null;
     order.timeline.push({ state: next, at: new Date() });
     await order.save({ session: s });
+    if(input.action==="pack" && order.prescriptionId && await V2Prescription.exists({_id:order.prescriptionId,clinicalRevisionId:{$ne:null}}).session(s))
+      await publishReadiness(String(order._id),String(order.storeId),"READY_FOR_PICKUP",s);
     await PharmacyLeg.updateOne(
       { orderId: order._id },
       { $set: { storeId: order.storeId, state: next, version: order.version } },

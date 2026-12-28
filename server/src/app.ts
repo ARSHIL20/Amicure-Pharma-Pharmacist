@@ -1,3 +1,4 @@
+import {partnerRoutes} from "./modules/v4/partners";
 import express, { type Express } from "express";
 import helmet from "helmet";
 import cors from "cors";
@@ -21,7 +22,7 @@ import auditRouter from "./modules/audit/routes";
 import notificationRouter from "./modules/notifications/routes";
 import { createV2Router } from "./modules/v2/routes";
 import { getPortalMode } from "./config/portal";
-import { adminIngress } from "./modules/v2/admin/security";
+import { adminIngress,adminNetworkAllowed } from "./modules/v2/admin/security";
 import { createV3CustomerRoutes } from "./modules/v3/customer/routes";
 
 /**
@@ -148,10 +149,11 @@ export function createApp(): Express {
   // The V2 router owns its own error terminal, so the frozen V1 error shape is untouched.
   // `/api/v1` above stays byte-compatible; V2 authorization is never bypassed by it.
 
+  if (getPortalMode()==="admin") app.use("/api/partners/v4",(req,res,next)=>{if(!adminNetworkAllowed(req.socket.remoteAddress)||req.get("Origin")||req.get("Cookie")){res.sendStatus(403);return;}next();},partnerRoutes());
   app.use("/api/v2", createV2Router());
 
   // ─── API v3 Consumer Companion (additive development contracts & adapters) ───
-  app.use("/api/v3/customer", createV3CustomerRoutes());
+  if (["all","customer"].includes(getPortalMode())) app.use("/api/v3/customer", createV3CustomerRoutes());
 
   // ─── Error Handling ────────────────────────────────────────────────────────
 

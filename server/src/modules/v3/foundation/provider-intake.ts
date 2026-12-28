@@ -1,3 +1,4 @@
+import {publishReadiness} from "../../v4/readiness";
 import { clinicalTransaction } from "./transaction";
 import { healthId, PortalError } from "@amicure/shared";
 import { hashRequest } from "../../idempotency/service";
@@ -145,6 +146,7 @@ export async function ingestVerifiedAmendment(
       { $inc: { version: 1 } },
       { session: s },
     );
+    await publishReadiness(String(order._id),String(order.storeId),"ON_HOLD",s);
     return record("APPLIED");
   });
 }

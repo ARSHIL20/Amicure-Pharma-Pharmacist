@@ -1,3 +1,4 @@
+import {communityRoutes} from "../../v4/routes";
 import {careRoutes} from "../../v3/foundation/care-routes";
 import { createClinicalRoutes } from "../../v3/pharmacist/routes";
 import { Router, type RequestHandler } from "express";
@@ -218,6 +219,7 @@ export function createPharmacistRoutes() {
     next();
   });
   r.use("/clinical/v3", createClinicalRoutes());
+  r.use("/v4",communityRoutes("pharmacist"));
   r.use("/healthcare/v3",careRoutes("pharmacist"));
   r.get(
     "/overview",

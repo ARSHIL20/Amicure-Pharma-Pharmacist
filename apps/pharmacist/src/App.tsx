@@ -1,3 +1,5 @@
+import {useCommunityStatus} from "./community/api";
+import {CommunityQueue} from "./community/Queue";
 import { useClinicalStatus } from "./clinical/api";
 import { Clinical, clinicalTabs } from "./Clinical";
 import { useEffect, useState, type FormEvent } from "react";
@@ -359,6 +361,7 @@ export function App() {
     [theme, setTheme] = useState(
       () => localStorage.getItem("amicure-pharmacy-theme") ?? "system",
     );
+  const community=useCommunityStatus(account?.role==="pharmacist");
   const clinicalStatus = useClinicalStatus(
     account?.role === "pharmacist" && account.storeStatus === "active",
   );
@@ -377,7 +380,7 @@ export function App() {
   const pageName =
     clinicalTabs.find((t) => t.path === location.pathname)?.label ??
     nav.find((t) => t.path === location.pathname)?.label ??
-    "Order detail";
+    (location.pathname==="/community"?"Community queue":"Order detail");
   const client = useQueryClient();
   useEffect(() => {
     const media = matchMedia("(prefers-color-scheme: dark)");
@@ -414,7 +417,7 @@ export function App() {
   }
   if (loading) return <Loading />;
   if (!account) return <SignIn signedIn={setAccount} />;
-  const visible = navigation.filter(
+  const visible = [...navigation,...(community.data?.mode==="local_simulation"&&community.data.permissions.includes("community.review")?[{path:"/community",label:"Community queue",icon:ClipboardList}]:[])].filter(
     (n) =>
       (n.path !== "/team" || account.owner) &&
       (n.path !== "/prescriptions" || account.role === "pharmacist"),
@@ -529,6 +532,7 @@ export function App() {
           ) : (
             <Routes>
               <Route path="/" element={<Overview account={account} />} />
+              <Route path="/community" element={<CommunityQueue/>}/>
               <Route path="/orders/*" element={<Orders account={account} />} />
               <Route
                 path="/prescriptions/*"

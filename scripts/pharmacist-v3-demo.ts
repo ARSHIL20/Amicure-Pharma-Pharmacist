@@ -1,3 +1,4 @@
+import {seedCommunityTraining} from "./community-v4-fixtures";
 // Local-only demo with a fresh replica set and the real login flow. No external messaging.
 import { randomBytes, randomUUID } from "node:crypto";
 import mongoose from "mongoose";
@@ -71,6 +72,7 @@ async function main() {
         return { providerMessageId: randomUUID(), channel: m.channel };
       },
     });
+    if(process.argv.includes("--community")){process.env.COMMUNITY_V4_MODE="local_simulation";await seedCommunityTraining(String(store._id));}
     const api = createApp().listen(0, "127.0.0.1");
     await new Promise<void>((resolve, reject) => {
       api.once("listening", resolve);
@@ -97,7 +99,7 @@ async function main() {
     closeUi = () => ui.close();
     await ui.listen();
     console.log(
-      "Open http://localhost:5174/prescription-review and request a code for " +
+      (process.argv.includes("--community")?"Open http://localhost:5174/community":"Open http://localhost:5174/prescription-review")+" and request a code for " +
         phone +
         ". Use synthetic content only.",
     );
