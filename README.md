@@ -1,10 +1,17 @@
-# Amicure Pharma
+# Amicure Pharma — Pharmacist Portal
 
-## About Amicure Pharma
+## About
 
-**Amicure Pharma** is a hyperlocal healthcare and pharmacy platform built for India. It connects patients, licensed local pharmacies, registered pharmacists, and delivery partners on a single unified system to make medicine ordering, prescription verification, and essential care fast, safe, and accessible.
+**Amicure Pharma — Pharmacist Portal** is the dedicated pharmacist console and fulfillment workspace for the Amicure Pharma hyperlocal healthcare platform. It enables registered pharmacists to verify prescriptions, perform drug-interaction and clinical safety checks, manage pharmacy inventory, and process orders.
 
-Designed with clinical safety and reliability at its core, Amicure Pharma enforces pharmacist-verified dispensing, drug-interaction checks, and role-isolated portals across web and mobile-first experiences.
+---
+
+## Pharmacist Console Capabilities
+
+- **Prescription Verification:** Review uploaded prescriptions, validate dosage/regimen, and approve or flag orders for clinical safety.
+- **Order Fulfillment:** Manage incoming pharmacy orders, pack items, and coordinate handover with delivery partners.
+- **Inventory & Catalog:** Track stock levels, batch availability, and pharmacy-specific catalog items.
+- **Role-Isolated Access:** Enforced pharmacist authentication and portal-scoped API routes.
 
 ---
 
