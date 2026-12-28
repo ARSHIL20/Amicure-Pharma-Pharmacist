@@ -112,3 +112,10 @@ export * from "./v2";
 export * from "./pharmacist-v3";
 
 export * from "./healthcare-v3";
+// ─── V3 contracts (development adapter layer pending Admin V3 integration) ────
+
+export * from "./v3";
+
+// ─── V4 consumer contracts (local adapter pending V4 foundation) ───────────────
+
+export * from "./v4";

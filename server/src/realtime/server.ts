@@ -140,6 +140,9 @@ function registerNamespace(target: SocketServer, portal: Portal): void {
     }
     (socket.data as SocketState).stockSubscriptions = new Set<string>();
     socket.join(`actor:${identity.userId}`);
+    if (portal === "customer" && identity.role === "customer") {
+      socket.join(`patient:${identity.userId}`);
+    }
 
     socket.on("v2:order.subscribe", async (payload: unknown, ack?: (result: unknown) => void) => {
       const parsed = SubscribeOrderSchema.safeParse(payload);

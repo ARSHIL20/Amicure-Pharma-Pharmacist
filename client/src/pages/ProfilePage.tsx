@@ -12,6 +12,7 @@
 
 import { useState, type ReactElement } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import {
   User,
   Phone,
@@ -30,6 +31,7 @@ import { useAuthStore } from "@/store/auth.store";
 import { useThemeStore } from "@/store/theme.store";
 import { useCartStore } from "@/store/cart.store";
 import { apiClient } from "@/api/client";
+import { v4Api } from "@/api/v4";
 import { PrescriptionUploader } from "@/components/PrescriptionUploader";
 
 export function ProfilePage(): ReactElement {
@@ -39,6 +41,16 @@ export function ProfilePage(): ReactElement {
   const totalCartItems = useCartStore((s) => s.totalItems());
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  const { data: v4Contract } = useQuery({
+    queryKey: ["v4", "contract"],
+    queryFn: () => v4Api.getContract(),
+    staleTime: 60_000,
+    retry: 0,
+  });
+  const enabledV4Flags = new Set(
+    (v4Contract?.features ?? []).filter((f) => f.enabled).map((f) => f.flag),
+  );
 
   const handleLogout = async (): Promise<void> => {
     setIsLoggingOut(true);
@@ -172,6 +184,132 @@ export function ProfilePage(): ReactElement {
       </section>
 
       {/* 4. App Preferences: Theme Toggle */}
+      <section className="space-y-2.5 mb-6">
+        <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground px-1">
+          Healthcare Companion (V3)
+        </h2>
+        <div className="grid grid-cols-2 gap-2">
+          <Link
+            to="/prescriptions"
+            className="rounded-xl bg-card border border-border p-3 text-xs font-semibold text-foreground hover:border-primary/40"
+          >
+            Prescriptions & OCR
+          </Link>
+          <Link
+            to="/assistant"
+            className="rounded-xl bg-card border border-border p-3 text-xs font-semibold text-foreground hover:border-primary/40"
+          >
+            Assistant & Voice
+          </Link>
+          <Link
+            to="/pharmacist-chat"
+            className="rounded-xl bg-card border border-border p-3 text-xs font-semibold text-foreground hover:border-primary/40"
+          >
+            Pharmacist Chat
+          </Link>
+          <Link
+            to="/consultations"
+            className="rounded-xl bg-card border border-border p-3 text-xs font-semibold text-foreground hover:border-primary/40"
+          >
+            Doctor Consultations
+          </Link>
+          <Link
+            to="/health-records"
+            className="rounded-xl bg-card border border-border p-3 text-xs font-semibold text-foreground hover:border-primary/40"
+          >
+            Health Timeline & ABHA
+          </Link>
+          <Link
+            to="/settings/accessibility"
+            className="rounded-xl bg-card border border-border p-3 text-xs font-semibold text-foreground hover:border-primary/40"
+          >
+            Elderly Mode Settings
+          </Link>
+        </div>
+      </section>
+
+      {enabledV4Flags.size > 0 && (
+        <section className="space-y-2.5 mb-6" aria-label="Emergency and Community Care V4">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground px-1">
+            Emergency &amp; Community Care (V4 Pilots)
+          </h2>
+          <div className="grid grid-cols-2 gap-2">
+            {enabledV4Flags.has("FLAG_V4_SOS") && (
+              <>
+                <Link
+                  to="/sos"
+                  className="rounded-xl bg-danger/10 border border-danger/30 p-3 text-xs font-bold text-danger hover:bg-danger/15"
+                >
+                  Emergency SOS (112)
+                </Link>
+                <Link
+                  to="/care/passport"
+                  className="rounded-xl bg-card border border-border p-3 text-xs font-semibold text-foreground hover:border-primary/40"
+                >
+                  Emergency Passport
+                </Link>
+              </>
+            )}
+            {enabledV4Flags.has("FLAG_V4_VISITS") && (
+              <Link
+                to="/visits"
+                className="rounded-xl bg-card border border-border p-3 text-xs font-semibold text-foreground hover:border-primary/40"
+              >
+                Doctor Home Visits
+              </Link>
+            )}
+            {enabledV4Flags.has("FLAG_V4_LABS") && (
+              <Link
+                to="/lab-bookings"
+                className="rounded-xl bg-card border border-border p-3 text-xs font-semibold text-foreground hover:border-primary/40"
+              >
+                Home Lab Tests
+              </Link>
+            )}
+            {enabledV4Flags.has("FLAG_V4_DONATIONS") && (
+              <Link
+                to="/donations"
+                className="rounded-xl bg-card border border-border p-3 text-xs font-semibold text-foreground hover:border-primary/40"
+              >
+                Medicine Donations
+              </Link>
+            )}
+            {enabledV4Flags.has("FLAG_V4_INSURANCE") && (
+              <>
+                <Link
+                  to="/eligibility"
+                  className="rounded-xl bg-card border border-border p-3 text-xs font-semibold text-foreground hover:border-primary/40"
+                >
+                  Insurance Eligibility
+                </Link>
+                <Link
+                  to="/claims"
+                  className="rounded-xl bg-card border border-border p-3 text-xs font-semibold text-foreground hover:border-primary/40"
+                >
+                  Insurance Claims
+                </Link>
+              </>
+            )}
+            {enabledV4Flags.has("FLAG_V4_BENEFITS") && (
+              <Link
+                to="/benefits"
+                className="rounded-xl bg-card border border-border p-3 text-xs font-semibold text-foreground hover:border-primary/40"
+              >
+                Employer Benefits
+              </Link>
+            )}
+            {(enabledV4Flags.has("FLAG_V4_AYUSH") || enabledV4Flags.has("FLAG_V4_REFILL_DRAFTS")) && (
+              <Link
+                to="/refill-drafts"
+                className="rounded-xl bg-card border border-border p-3 text-xs font-semibold text-foreground hover:border-primary/40"
+              >
+                Voice Refills &amp; AYUSH
+              </Link>
+            )}
+          </div>
+        </section>
+      )}
+
       <section className="space-y-2.5 mb-6">
         <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground px-1">
           Preferences

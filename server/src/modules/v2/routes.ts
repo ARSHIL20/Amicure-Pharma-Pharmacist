@@ -23,6 +23,7 @@ import { createCustomerRoutes } from "./customer/routes";
 import { createPharmacistRoutes } from "./pharmacist/routes";
 import { createAdminRoutes } from "./admin/routes";
 import { adminIngress } from "./admin/security";
+import { createRiderRoutes } from "./rider/routes";
 
 /**
  * The `/api/v2` surface.
@@ -50,7 +51,7 @@ const PORTAL_READINESS: Record<Portal, "CONTRACT_ONLY" | "PARTIAL"> = {
   // payments and tracking are Phase 4+.
   customer: "PARTIAL",
   pharmacist: "PARTIAL",
-  rider: "CONTRACT_ONLY",
+  rider: "PARTIAL",
   admin: "PARTIAL",
 };
 
@@ -101,6 +102,8 @@ function createFacade(portal: Portal): Router {
   // (docs/v2/ROUTE-MAP.md §4.1), so it mounts before the isolation echo below.
   if (portal === "customer") {
     router.use(createCustomerRoutes());
+  } else if (portal === "rider") {
+    router.use(createRiderRoutes());
   }
   if (portal === "admin") router.use(createAdminRoutes());
   if (portal === "pharmacist") router.use(createPharmacistRoutes());

@@ -3,8 +3,10 @@ import ReactDOM from "react-dom/client";
 import App from "./App";
 import "./index.css";
 import { initTheme } from "@/store/theme.store";
+import { initAccessibility } from "@/store/accessibility.store";
 
 initTheme();
+initAccessibility();
 
 // V2-C-07: installable app shell. Registered in production only, so the dev server's HMR is never
 // shadowed by a stale cached shell. The worker has no push handler by design — web push needs FCM

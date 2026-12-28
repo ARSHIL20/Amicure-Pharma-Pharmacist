@@ -29,6 +29,7 @@
     "test:concurrency": "tsx scripts/concurrency-load-test.ts",
     "test:e2e": "vitest run server/src/modules/e2e/golden-path.test.ts",
     "test:browser": "tsx scripts/browser-e2e.ts",
+    "test:browser:v4": "tsx scripts/browser-v4-e2e.ts",
     "test:pentest": "vitest run server/src/modules/security/pentest.test.ts",
     "migrate": "tsx server/src/migrations/cli.ts",
     "realtime:load": "tsx scripts/realtime-load-test.ts",

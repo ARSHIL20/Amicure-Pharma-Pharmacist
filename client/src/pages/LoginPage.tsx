@@ -13,7 +13,7 @@
 
 import { useState, useRef, useCallback, useEffect } from "react";
 import type { KeyboardEvent, ClipboardEvent } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   AlertCircle,
@@ -642,32 +642,40 @@ export function LoginPage() {
           </AnimatePresence>
         </motion.div>
 
-        {/* Footer Clinical Safety Badges */}
+        {/* Footer Clinical Safety Badges + Unauthenticated Emergency 112 Entry */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.8 }}
-          className="mt-8 flex justify-center items-center gap-6"
+          className="mt-8 flex flex-col items-center gap-3"
         >
-          <div
-            className="flex items-center gap-2 opacity-40 grayscale hover:opacity-100 hover:grayscale-0 transition-all duration-300 cursor-help"
-            title="Licensed pharmacy partners"
-          >
-            <ShieldCheck className="h-4 w-4 text-emerald-400" />
-            <span className="text-[10px] font-bold text-white uppercase tracking-widest">
-              Verified
-            </span>
+          <div className="flex justify-center items-center gap-6">
+            <div
+              className="flex items-center gap-2 opacity-40 grayscale hover:opacity-100 hover:grayscale-0 transition-all duration-300 cursor-help"
+              title="Licensed pharmacy partners"
+            >
+              <ShieldCheck className="h-4 w-4 text-emerald-400" />
+              <span className="text-[10px] font-bold text-white uppercase tracking-widest">
+                Verified
+              </span>
+            </div>
+            <div className="w-px h-3 bg-white/10" />
+            <div
+              className="flex items-center gap-2 opacity-40 grayscale hover:opacity-100 hover:grayscale-0 transition-all duration-300 cursor-help"
+              title="Encrypted Sessions"
+            >
+              <Lock className="h-4 w-4 text-emerald-400" />
+              <span className="text-[10px] font-bold text-white uppercase tracking-widest">
+                Secure
+              </span>
+            </div>
           </div>
-          <div className="w-px h-3 bg-white/10" />
-          <div
-            className="flex items-center gap-2 opacity-40 grayscale hover:opacity-100 hover:grayscale-0 transition-all duration-300 cursor-help"
-            title="Encrypted Sessions"
+          <Link
+            to="/sos"
+            className="text-xs font-semibold text-danger hover:underline min-h-[44px] inline-flex items-center px-3"
           >
-            <Lock className="h-4 w-4 text-emerald-400" />
-            <span className="text-[10px] font-bold text-white uppercase tracking-widest">
-              Secure
-            </span>
-          </div>
+            Medical Emergency? Call 112 / Open SOS Without Login
+          </Link>
         </motion.div>
       </div>
     </div>

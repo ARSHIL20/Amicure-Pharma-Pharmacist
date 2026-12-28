@@ -178,6 +178,29 @@
     @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
   }
 
+  /* V3 Accessibility Modes (non-clinical display preferences) */
+  html.large-text {
+    font-size: 18px;
+  }
+
+  html.high-contrast {
+    --border: 152 25% 45%;
+    --muted-foreground: 152 20% 24%;
+  }
+
+  html.dark.high-contrast {
+    --border: 133 30% 48%;
+    --muted-foreground: 128 24% 82%;
+  }
+
+  html.elderly-mode .btn-primary,
+  html.elderly-mode .btn-secondary,
+  html.elderly-mode .btn-ghost,
+  html.elderly-mode .input-base,
+  html.elderly-mode .touch-target {
+    min-height: 52px;
+  }
+
   /* Reduced motion */
   @media (prefers-reduced-motion: reduce) {
     *,

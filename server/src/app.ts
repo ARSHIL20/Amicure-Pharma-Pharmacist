@@ -22,6 +22,7 @@ import notificationRouter from "./modules/notifications/routes";
 import { createV2Router } from "./modules/v2/routes";
 import { getPortalMode } from "./config/portal";
 import { adminIngress } from "./modules/v2/admin/security";
+import { createV3CustomerRoutes } from "./modules/v3/customer/routes";
 
 /**
  * Express application factory.
@@ -91,12 +92,7 @@ export function createApp(): Express {
 
   app.use(
     express.json({
-      limit:
-        getPortalMode() === "pharmacist"
-          ? "12mb"
-          : getPortalMode() === "admin"
-            ? "1mb"
-            : "100kb",
+      limit: getPortalMode() === "admin" ? "1mb" : "12mb",
       verify: (req: any, _res, buf) => {
         req.rawBody = buf; // Preserve raw body for Razorpay webhook signature verification
       },
@@ -153,6 +149,9 @@ export function createApp(): Express {
   // `/api/v1` above stays byte-compatible; V2 authorization is never bypassed by it.
 
   app.use("/api/v2", createV2Router());
+
+  // ─── API v3 Consumer Companion (additive development contracts & adapters) ───
+  app.use("/api/v3/customer", createV3CustomerRoutes());
 
   // ─── Error Handling ────────────────────────────────────────────────────────
 

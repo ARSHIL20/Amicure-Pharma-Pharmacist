@@ -508,3 +508,40 @@ consent text) — see `docs/v2/DEPENDENCIES.md` §6 for the consequence of each.
 ## Pharmacist portal branch
 
 Implemented the separate pharmacy app and additive shared backend commands. See `docs/pharmacist/README.md`, the eight `v2-pharmacist-phase-*.md` reports and `docs/pharmacist/VALIDATION.md`. Emergency/rider/partial-order/finance/provider/staging dependencies remain explicitly blocked. This source handoff is not a production deployment.
+
+---
+
+## V3 Track: Consumer Healthcare Companion — PARTIAL / DEV ADAPTER COMPLETE ✅ (2026-12-26)
+
+**Branch:** `feature/v3-consumer-healthcare-companion` (baseline `ce28ad8`)  
+**Shared V3 Contract:** `v3-dev-adapter-0.1` (additive development contracts pending Admin V3 integration)  
+**Detailed Report:** [docs/PHASE-REPORTS/v3-consumer-healthcare-companion.md](./PHASE-REPORTS/v3-consumer-healthcare-companion.md)
+
+| Scope | Status | Verification Summary |
+| --- | --- | --- |
+| Shared V3 contracts (`shared/src/v3/*`) & feature flag guards | ✅ `implemented-and-tested` | `npm run test:shared` (7 files, 62 tests passed) |
+| Prescription upload/revisions, OCR job queue, clarification, approval invalidation & cart gate | ✅ `implemented-and-tested` *(external OCR / S3 `mocked-for-development`)* | `server/src/modules/v3/customer/routes.test.ts` (4/4 integration suites passed against `MongoMemoryServer`) |
+| Grounded medicine assistant, urgent `112` interrupt, injection block & consent handoff | ✅ `implemented-and-tested` *(external RAG `mocked-for-development`)* | Covered in `routes.test.ts` + starter reviewed `V3KnowledgeDocument` corpus |
+| Push-to-talk voice search, disambiguation, TTS fallback & Elderly Mode UI preferences | ✅ `implemented-and-tested` *(Whisper / Indic TTS `mocked-for-development`)* | `client/src/api/v3.test.ts` (`jsdom`) + `V3AssistantPage` / `V3AccessibilitySettingsPage` |
+| Verified pharmacist 1-to-1 chat & clinical data isolation | ✅ `implemented-and-tested` *(Pharmacist V3 desk `blocked`)* | Cross-patient IDOR & honest `UNAVAILABLE` verified |
+| Doctor video consultations, idempotent booking & e-prescription pharmacist gate | ✅ `implemented-and-tested` *(Agora RTC `mocked-for-development`)* | Replay idempotency, `recordingEnabled: false`, & `PENDING_REVIEW` gate verified |
+| Personal health timeline, revocable scoped consents, optional ABHA & funnel telemetry | ✅ `implemented-and-tested` *(ABDM gateway `sandbox-only` / `mocked-for-development`)* | Provenance labels, consent revocation & OTP-free ABHA verified |
+| Consumer UI (`/prescriptions`, `/assistant`, `/pharmacist-chat`, `/consultations`, `/health-records`, `/settings/accessibility`) | ✅ `implemented-and-tested` | `npm run lint`, `npm run typecheck`, `npm run build` (1,933 modules), `npm run test` (61 files, 486 tests), `npm run test:browser` passed |
+
+> Also see [docs/PHASE-REPORTS/v3-rider-handover.md](./PHASE-REPORTS/v3-rider-handover.md) for the Rider V3 verified-fulfilment handover on `feature/v3-delivery-verified-fulfilment`.
+
+---
+
+## V4 Track: Consumer Portal (Emergency + Community) & Rider Logistics — LOCAL SIMULATION / VERIFIED ✅ (2026-12-27)
+
+**Branch:** `Amicure-Pharma` (merged `feature/v3-consumer-healthcare-companion` @ `7bd465d` + `Amicure-Pharma-Delivery` @ `8045d12`)  
+**Shared V4 Consumer Contract:** `v4-consumer-local-0.1`  
+**Handover Docs:** [docs/v4/CONSUMER.md](./v4/CONSUMER.md) · [docs/v4/RIDER.md](./v4/RIDER.md)
+
+| Scope | Status | Verification Summary |
+| --- | --- | --- |
+| Shared V4 contracts (`shared/src/v4/*`) & default-OFF pilot flags | ✅ `implemented-and-tested` | `npm run test:shared` (8 files, 64 tests passed, incl. `v4/contracts.test.ts` 2/2) |
+| Emergency SOS + 112 pre-login/offline access + Scoped Passport (`FLAG_V4_SOS`) | ✅ `implemented-and-tested` *(external EMS / SMS adapters `local_simulation`)* | Verified in `server/src/modules/v2/customer/v4/routes.test.ts` (7/7) & `scripts/browser-v4-e2e.ts` |
+| Doctor Home Visits (`FLAG_V4_VISITS`), Home Lab Testing (`FLAG_V4_LABS`), Medicine Donations (`FLAG_V4_DONATIONS`) | ✅ `implemented-and-tested` *(partner dispatch / NABL / NGO `local_simulation`, Rider `V4LogisticsTask` integrated)* | Concurrent slot race (`409`), V3 pharmacist e-Rx routing, signed `no-store` lab reports, & non-tax donation quarantine verified |
+| Insurance Eligibility & Claims (`FLAG_V4_INSURANCE`), Employer Benefits (`FLAG_V4_BENEFITS`), Reviewed AYUSH (`FLAG_V4_AYUSH`), Voice Refill Drafts (`FLAG_V4_REFILL_DRAFTS`) | ✅ `implemented-and-tested` *(PM-JAY / TPA / Alexa-Google `local_simulation`)* | `NEEDS_INFO` `409` guard, exhausted cap self-pay fallback, suspended AYUSH exclusion, & reauthenticated cart confirmation verified |
+| Consumer V4 UI (`client/src/pages/v4/*`), typed client (`client/src/api/v4.ts`) & flag-gated Care Hub navigation | ✅ `implemented-and-tested` | `npm run lint`, `npm run typecheck`, `npm run build` (1,947 modules), `npm run test` (64 files, 497 tests), `npm run test:browser`, `npm run test:browser:v4` passed |
