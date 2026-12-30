@@ -2,12 +2,12 @@ name: Amicure Pharma CI
 
 on:
   push:
-    branches: [main]
+    branches: [Amicure-Pharma]
   pull_request:
-    branches: [main]
+    branches: [Amicure-Pharma]
 
 env:
-  NODE_VERSION: '20'
+  NODE_VERSION: '22'
 
 jobs:
   build-and-test:
@@ -41,7 +41,7 @@ jobs:
         run: npm run check-brand
 
       - name: Lint
-        run: npm run lint
+        run: npm run lint && npm run lint --workspace @amicure/pharmacist
 
       - name: Typecheck
         run: npm run typecheck

@@ -19,9 +19,11 @@ npm ci
 npm run dev
 ```
 
-- **Development port**: `5174` (`http://127.0.0.1:5174`)
+- **Development port**: `5174` (`http://localhost:5174`)
 - **API proxy**: `/api/v2/pharmacist` -> `PHARMACIST_API_TARGET` (default: `http://127.0.0.1:4002`)
 - **Legacy commands**: `npm run dev:legacy`, `npm run build:legacy`, `npm run typecheck:legacy`
+
+> **Note**: Always open `http://localhost:5174` (not `127.0.0.1:5174`) so the browser `Host` and `Origin` headers match the backend portal checks. For HTTPS or a custom host, the backend must explicitly trust the exact host and origin.
 
 ## Production Build & Typecheck
 
