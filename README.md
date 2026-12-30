@@ -1,57 +1,49 @@
 # Amicure Pharma — Pharmacist Portal
 
-Hyperlocal pharmacy ordering platform for India — Pharmacist Console & Fulfillment Portal
+Hyperlocal medicine ordering and delivery platform — **Pharmacist Portal** (V4).
 
-## Overview
+## Requirements
 
-Amicure Pharma — Pharmacist Portal enables registered pharmacists to verify prescriptions, perform drug-interaction and clinical safety checks, manage pharmacy inventory, and process customer orders.
+- **Node.js**: `>= 22.13.0`
+- **npm**: `>= 9.0.0`
 
-**Tech Stack:**
-- **Frontend**: React + Vite + TypeScript, Tailwind CSS, Zustand, TanStack Query
-- **Backend**: Node.js + Express + TypeScript (modular monolith), MongoDB, Redis
-- **Dev**: Docker, GitHub Actions, ESLint, Prettier, Vitest, Playwright
+## Installation
 
-## Prerequisites
-
-- Node.js >=20.0.0
-- npm >=9.0.0
-- Docker and Docker Compose (for local development)
-- Git
-
-## Setup
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/ARSHIL20/Amicure-Pharma-Pharmacist.git
-   cd Amicure-Pharma-Pharmacist
-   ```
-
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Start development services**
-   ```bash
-   # Start MongoDB, Redis, and MinIO
-   docker-compose up -d
-
-   # Start the application
-   npm run dev
-   ```
-
-4. **Environment variables**
-   Copy `.env.example` to `.env` and configure your local values (never commit `.env` or real credentials):
-   ```bash
-   cp .env.example .env
-   ```
+```bash
+npm ci
+```
 
 ## Development
 
-- `npm run dev` - Start both client and server in development mode
-- `npm run dev:client` - Start only the frontend (Vite dev server)
-- `npm run dev:server` - Start only the backend (TSX watch)
-- `npm run lint` - Run ESLint across all workspaces
-- `npm run typecheck` - Run TypeScript type checking across all workspaces
-- `npm run test` - Run Vitest tests
-- `npm run build` - Build all packages for production
+```bash
+npm run dev
+```
+
+- **Development port**: `5174` (`http://127.0.0.1:5174`)
+- **API proxy**: `/api/v2/pharmacist` -> `PHARMACIST_API_TARGET` (default: `http://127.0.0.1:4002`)
+- **Legacy commands**: `npm run dev:legacy`, `npm run build:legacy`, `npm run typecheck:legacy`
+
+## Production Build & Typecheck
+
+```bash
+npm run typecheck
+npm run build
+```
+
+- **Build output directory**: `apps/pharmacist/dist`
+
+## Environment Variables
+
+Copy `.env.example` to `.env` or set in your shell (Vite reads `process.env` in `apps/pharmacist/vite.config.ts`):
+
+- `PHARMACIST_API_TARGET` — Backend pharmacist API target (default: `http://127.0.0.1:4002`)
+- `PHARMACIST_DEV_TLS_CERT` / `PHARMACIST_DEV_TLS_KEY` — Optional HTTPS cert/key paths for local TLS
+
+## Authentication & Backend
+
+- All authentication, session management, clinical reviews, prescription verification, community queue, fulfilment, and handoffs are handled by the centralized Amicure backend (`/api/v2/pharmacist`).
+
+## Troubleshooting
+
+- **Shared package errors**: Run `npm run build:shared` from the repository root to compile `@amicure/shared` into `shared/dist`.
+- **Port 5174 in use**: `strictPort: true` is enabled; free port `5174` before starting `npm run dev`.
