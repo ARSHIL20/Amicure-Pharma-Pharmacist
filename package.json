@@ -7,7 +7,8 @@
   "workspaces": [
     "client",
     "server",
-    "shared"
+    "shared",
+    "apps/pharmacist"
   ],
   "engines": {
     "node": ">=20.0.0",
@@ -18,7 +19,8 @@
     "lint:client": "eslint client --ext .ts,.tsx",
     "lint:server": "eslint server --ext .ts",
     "lint:shared": "eslint shared --ext .ts",
-    "typecheck": "npm run build:shared && npm run typecheck:client && npm run typecheck:server && npm run typecheck:shared",
+    "typecheck": "npm run build:shared && npm run typecheck --workspace @amicure/pharmacist",
+    "typecheck:legacy": "npm run build:shared && npm run typecheck:client && npm run typecheck:server && npm run typecheck:shared",
     "typecheck:client": "tsc --project client/tsconfig.json --noEmit && tsc --project client/tsconfig.node.json --noEmit",
     "typecheck:server": "tsc --project server/tsconfig.json --noEmit",
     "typecheck:shared": "tsc --project shared/tsconfig.json --noEmit",
@@ -35,11 +37,13 @@
     "test:client": "vitest run client",
     "test:server": "vitest run server",
     "test:shared": "vitest run shared",
-    "build": "npm run build:shared && npm run build:client && npm run build:server",
+    "build": "npm run build:shared && npm run build --workspace @amicure/pharmacist",
+    "build:legacy": "npm run build:shared && npm run build:client && npm run build:server",
     "build:client": "npm --prefix client run build",
     "build:server": "tsc --project server/tsconfig.json",
     "build:shared": "tsc --project shared/tsconfig.json",
-    "dev": "concurrently \"npm run dev:client\" \"npm run dev:server\"",
+    "dev": "npm run build:shared && npm run dev --workspace @amicure/pharmacist",
+    "dev:legacy": "concurrently \"npm run dev:client\" \"npm run dev:server\"",
     "dev:client": "npm --prefix client run dev",
     "dev:server": "tsx watch server/src/index.ts",
     "start": "node server/dist/index.js",
